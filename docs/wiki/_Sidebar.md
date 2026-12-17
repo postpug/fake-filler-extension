@@ -3,6 +3,7 @@
 - **[Home](Home)**
 - **[User Manual](User-Manual)**
 - **[Developer Notes](Developer-Notes)**
+- **[Publishing & Store Guide](Publishing-and-Store-Guide)**
 - **[Concept & Roadmap](Concept-and-Roadmap)**
 
 ---
