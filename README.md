@@ -120,6 +120,12 @@ Thanks to everyone who helps improve **PostPug Fake Filler**! Contributors are a
         <sub><b>igor-ermentraut</b></sub>
       </a>
     </td>
+    <td align="center" valign="top" width="110">
+      <a href="https://github.com/web-flow">
+        <img src="https://github.com/web-flow.png?size=80" width="64" height="64" alt="web-flow" style="border-radius:50%" /><br />
+        <sub><b>web-flow</b></sub>
+      </a>
+    </td>
   </tr>
 </table>
 <!-- CONTRIBUTORS:END -->
