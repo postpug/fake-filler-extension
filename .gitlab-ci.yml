@@ -1,0 +1,50 @@
+stages:
+  - verify
+  - package
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+verify:extension:
+  stage: verify
+  image: node:22-alpine
+  script:
+    - |
+      if [ ! -f package.json ]; then
+        echo "No package.json yet (planning phase) — skipping build."
+        exit 0
+      fi
+      npm ci || npm install
+      npm test --if-present
+      npm run build
+  cache:
+    key: npm-browser-extension-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+
+package:extension:
+  stage: package
+  image: node:22-alpine
+  needs:
+    - job: verify:extension
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+/
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+  script:
+    - |
+      if [ ! -f package.json ]; then
+        echo "No package.json yet — skipping package."
+        exit 0
+      fi
+      npm ci || npm install
+      npm run zip
+  artifacts:
+    name: "postpug-browser-extension-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .output/*.zip
+    expire_in: 30 days

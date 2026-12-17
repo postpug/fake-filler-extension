@@ -1,0 +1,48 @@
+# Agent Instructions — PostPug Browser Extension (`postpug/browser-extension`)
+
+This public repository hosts the **PostPug Browser Extension** (Chrome Manifest V3 / WebExtensions) — a smart form filler with native **PostPug Sandbox Inbox** integration.
+
+## 1. Architecture & Tech Stack
+
+- **Standard:** Manifest V3 (Chrome, Edge, Brave, Arc, Firefox).
+- **Framework:** WXT + React 19 + TypeScript + Tailwind CSS v4.
+- **API Integration:** Direct calls to customer-facing PostPug endpoints (`https://api.postpug.io`) using scoped Inbox API Keys (`ppk_...`) or User JWTs:
+  - `GET /api/inboxes/{inboxId}/messages`
+  - `GET /api/inboxes/{inboxId}/messages/{messageId}`
+  - `GET /api/v1/inboxes/{inboxId}/stream` (SSE `email.received`)
+- **Plus-Addressing:** Generate unique addresses using `<alias>-<hash>+<persona-tag>@sandbox.postpug.io` (or RFC 2606 `@example.org` when unauthenticated).
+
+## 2. Critical Rules
+
+### Public Repository — Public Information Only
+- Never commit API keys, secrets, internal hostnames, or legacy codenames.
+- Use RFC 2606 example domains (`acme.example`, `example.org`) in tests and documentation.
+
+### Privacy-First Permissions
+- Keep Manifest V3 permissions minimal (`activeTab`, `scripting`, `storage`, `contextMenus`, `sidePanel`, `notifications`).
+- Restrict `host_permissions` to `https://api.postpug.io/*` — do NOT request broad `<all_urls>` host permissions.
+- Always render untrusted HTML email previews inside a strictly sandboxed iframe (`sandbox=""` without `allow-scripts`).
+
+### Brand Design System
+Align popup, side panel, and options UI with `postpug.io`:
+- **Canvas:** `#FAF8F5`, **Surface:** `#FFFFFF`, **Surface 2:** `#F3EFE8`
+- **Ink:** `#1C1714`, **Secondary:** `#433B35`, **Muted:** `#6C6158`
+- **Accent (Caramel/Amber):** `#B8732A`, hover `#9A5D1F`, soft `#FBF1E4`
+
+### CI/CD — GitLab CI Only
+- Use **GitLab CI (`.gitlab-ci.yml`)** exclusively. Never create GitHub Actions workflows (`.github/workflows/`).
+- Follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) for extension releases.
+
+## 3. Verification
+
+Once Phase 1 scaffolding is in place, run before committing:
+
+```bash
+npm install
+npm test
+npm run build
+```
+
+## 4. Roadmap Reference
+
+See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full specification and phased implementation checklist.
