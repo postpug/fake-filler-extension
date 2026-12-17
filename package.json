@@ -1,6 +1,6 @@
 {
   "name": "@postpug/fake-filler-extension",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "PostPug Fake Filler — Smart form filler browser extension with live PostPug Sandbox Inbox integration",
