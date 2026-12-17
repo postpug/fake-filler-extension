@@ -136,11 +136,11 @@ fake-filler-extension/
 ## 5. Phased Implementation Roadmap
 
 ### Phase 1 — MVP
-- [ ] Scaffold project with WXT + React 19 + TypeScript + Tailwind CSS v4
-- [ ] Implement Smart Form Filler engine (EN & DE heuristics, consistent persona, password matching)
-- [ ] Implement PostPug Inbox API Key (`ppk_...`) connection + automatic `+tag` plus-addressing
-- [ ] Build Popup UI: Fill Form, Copy Email/Password, recent 5 messages, "Open in PostPug"
-- [ ] Add keyboard shortcut (`Alt+Shift+F`) and right-click context menu
+- [x] Scaffold project with WXT + React 19 + TypeScript + Tailwind CSS v4
+- [x] Implement Smart Form Filler engine (EN & DE heuristics, consistent persona, password matching)
+- [x] Implement PostPug Inbox API Key (`ppk_...`) connection + automatic `+tag` plus-addressing
+- [x] Build Popup UI: Fill Form, Copy Email/Password, recent 5 messages, "Open in PostPug"
+- [x] Add keyboard shortcut (`Alt+Shift+F`) and right-click context menu
 
 ### Phase 2 — Live Inbox & Power-User Features
 - [ ] Build Chrome Side Panel with live SSE stream (`email.received`)

@@ -1,0 +1,120 @@
+import { generatePersona } from '../lib/filler/persona';
+import { getSettings, saveLastPersona, type GeneratedPersona } from '../lib/platform/storage';
+import type { FillerMessage, FillerResponse } from './filler';
+
+const MENU_FILL_FORM = 'postpug-fill-form';
+const MENU_FILL_EMAIL = 'postpug-fill-email';
+
+export type BackgroundRequest =
+  | { type: 'ACTION_FILL_ACTIVE_TAB' }
+  | { type: 'ACTION_GENERATE_EMAIL' };
+
+export type BackgroundResponse =
+  | { ok: true; persona: GeneratedPersona; filledCount: number }
+  | { ok: false; error: string };
+
+async function getActiveTabId(): Promise<number> {
+  const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+  const tabId = tabs[0]?.id;
+  if (typeof tabId !== 'number') {
+    throw new Error('No active browser tab found.');
+  }
+  return tabId;
+}
+
+async function ensureFillerInjected(tabId: number): Promise<void> {
+  await browser.scripting.executeScript({
+    target: { tabId },
+    files: ['/filler.js'],
+  });
+}
+
+async function executeFillOnTab(tabId: number, mode: 'all' | 'email'): Promise<{ persona: GeneratedPersona; filledCount: number }> {
+  const settings = await getSettings();
+  const persona = generatePersona({
+    locale: settings.locale,
+    sandboxEmail: settings.sandboxEmail,
+  });
+
+  await ensureFillerInjected(tabId);
+
+  const payload: FillerMessage =
+    mode === 'all'
+      ? { type: 'POSTPUG_FILL_FORM', persona, fillEmptyOnly: settings.fillEmptyOnly }
+      : { type: 'POSTPUG_FILL_EMAIL', email: persona.email };
+
+  const response = (await browser.tabs.sendMessage(tabId, payload)) as FillerResponse | undefined;
+  await saveLastPersona(persona);
+
+  if (response && 'summary' in response) {
+    return { persona, filledCount: response.summary.filledCount };
+  }
+  if (response && 'emailFilled' in response) {
+    return { persona, filledCount: response.emailFilled ? 1 : 0 };
+  }
+  return { persona, filledCount: 0 };
+}
+
+export default defineBackground(() => {
+  browser.runtime.onInstalled.addListener(() => {
+    browser.contextMenus.removeAll().finally(() => {
+      browser.contextMenus.create({
+        id: MENU_FILL_FORM,
+        title: 'Fill Form with PostPug',
+        contexts: ['page', 'editable'],
+      });
+      browser.contextMenus.create({
+        id: MENU_FILL_EMAIL,
+        title: 'Insert PostPug Email Only',
+        contexts: ['editable'],
+      });
+    });
+  });
+
+  browser.contextMenus.onClicked.addListener((info, tab) => {
+    const tabId = tab?.id;
+    if (typeof tabId !== 'number') return;
+
+    if (info.menuItemId === MENU_FILL_FORM) {
+      void executeFillOnTab(tabId, 'all');
+    } else if (info.menuItemId === MENU_FILL_EMAIL) {
+      void executeFillOnTab(tabId, 'email');
+    }
+  });
+
+  browser.commands.onCommand.addListener((command) => {
+    if (command !== 'fill-form') return;
+    void getActiveTabId().then((tabId) => executeFillOnTab(tabId, 'all'));
+  });
+
+  browser.runtime.onMessage.addListener((rawMessage: unknown) => {
+    const message = rawMessage as BackgroundRequest | undefined;
+    if (!message || typeof message !== 'object') return;
+
+    if (message.type === 'ACTION_FILL_ACTIVE_TAB') {
+      return getActiveTabId()
+        .then((tabId) => executeFillOnTab(tabId, 'all'))
+        .then(({ persona, filledCount }): BackgroundResponse => ({ ok: true, persona, filledCount }))
+        .catch((err): BackgroundResponse => ({
+          ok: false,
+          error: err instanceof Error ? err.message : 'Unable to fill active tab.',
+        }));
+    }
+
+    if (message.type === 'ACTION_GENERATE_EMAIL') {
+      return getSettings()
+        .then(async (settings) => {
+          const persona = generatePersona({
+            locale: settings.locale,
+            sandboxEmail: settings.sandboxEmail,
+          });
+          await saveLastPersona(persona);
+          return { ok: true, persona, filledCount: 0 } satisfies BackgroundResponse;
+        })
+        .catch((err): BackgroundResponse => ({
+          ok: false,
+          error: err instanceof Error ? err.message : 'Unable to generate email.',
+        }));
+    }
+  });
+});

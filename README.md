@@ -14,9 +14,25 @@ Traditional fake-filler extensions generate throwaway addresses like `john.doe@e
 - **Privacy First:** Minimal Manifest V3 permissions (`activeTab`, `storage`, `sidePanel` / `sidebar_action`, `contextMenus`) — no invasive `<all_urls>` background scraping.
 - **Universal Multi-Browser Build:** Built from a single WXT + WebExtensions Manifest V3 codebase targeting **Google Chrome**, **Brave**, **Microsoft Edge**, and **Mozilla Firefox**.
 
-## Status
+## Development & Multi-Browser Builds
 
-Currently in **Planning & Architecture** phase. See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full product specification, technical architecture, and phased implementation roadmap.
+```bash
+npm install
+npm test
+
+# Build for Google Chrome / Brave (default)
+npm run build
+
+# Build for Microsoft Edge
+npm run build:edge
+
+# Build for Mozilla Firefox
+npm run build:firefox
+```
+
+Load `.output/chrome-mv3/` via `chrome://extensions` (Developer Mode → *Load unpacked*), `.output/edge-mv3/` in Edge, or `.output/firefox-mv3/manifest.json` via `about:debugging` in Firefox.
+
+See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full product specification, technical architecture, and phased implementation roadmap.
 
 ## Links
 
