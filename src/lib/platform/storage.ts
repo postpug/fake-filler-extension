@@ -49,6 +49,7 @@ export interface PostPugSettings {
 }
 
 export interface GeneratedPersona {
+  salutation: string;
   firstName: string;
   lastName: string;
   fullName: string;
@@ -57,14 +58,25 @@ export interface GeneratedPersona {
   password: string;
   phone: string;
   company: string;
+  jobTitle: string;
+  vatId: string;
+  taxId: string;
+  commercialRegister: string;
   street: string;
   houseNumber: string;
   streetAddress: string;
+  addressLine2: string;
   postalCode: string;
   city: string;
+  state: string;
+  stateCode: string;
   country: string;
+  countryCode: string;
   birthDate: string; // YYYY-MM-DD
   website: string;
+  iban: string;
+  bic: string;
+  accountHolder: string;
   locale: FillerLocale;
   usesPostPugSandbox: boolean;
   matchedProfileHost?: string;
