@@ -55,4 +55,4 @@ npm run test:e2e
 
 ## 4. Roadmap Reference
 
-See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full specification and phased implementation checklist.
+See [`docs/wiki/Concept-and-Roadmap.md`](docs/wiki/Concept-and-Roadmap.md) (published in the [GitHub Wiki](https://github.com/postpug/fake-filler-extension/wiki/Concept-and-Roadmap)) for the full specification and phased implementation checklist.

@@ -90,7 +90,7 @@ npm run test:e2e
 
 Screenshots, WebM screen recordings, and the Playwright HTML report are written to `e2e-artifacts/` (and archived automatically by GitLab CI in the `e2e:browsers` job).
 
-See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full architecture and roadmap.
+See **[Concept & Roadmap](https://github.com/postpug/fake-filler-extension/wiki/Concept-and-Roadmap)** in the GitHub Wiki for the full architecture and phased roadmap.
 
 ---
 
@@ -104,6 +104,25 @@ See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full architecture and roadmap.
 4. **Open a Pull Request** targeting `main` — maintainers will review your changes and merge once everything looks good.
 
 Read the full guidelines and requirements in **[CONTRIBUTING.md](CONTRIBUTING.md)** (and check the [Developer Notes](https://github.com/postpug/fake-filler-extension/wiki/Developer-Notes) in the Wiki).
+
+---
+
+## Contributors
+
+Thanks to everyone who helps improve **PostPug Fake Filler**! Contributors are automatically added here when their Pull Requests are merged.
+
+<!-- CONTRIBUTORS:START -->
+<table>
+  <tr>
+    <td align="center" valign="top" width="110">
+      <a href="https://github.com/igor-ermentraut">
+        <img src="https://github.com/igor-ermentraut.png?size=80" width="64" height="64" alt="igor-ermentraut" style="border-radius:50%" /><br />
+        <sub><b>igor-ermentraut</b></sub>
+      </a>
+    </td>
+  </tr>
+</table>
+<!-- CONTRIBUTORS:END -->
 
 ---
 

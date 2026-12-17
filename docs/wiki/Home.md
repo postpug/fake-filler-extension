@@ -10,6 +10,7 @@ Instead of throwing test registration emails into the void (`john.doe@example.co
 
 - **[User Manual](User-Manual)** — Installation (Chrome, Brave, Edge, Firefox), connecting your free PostPug Sandbox Inbox, keyboard shortcuts, EN/DE language switching, and troubleshooting.
 - **[Developer Notes](Developer-Notes)** — Universal WXT Manifest V3 architecture, unified multi-browser build/zip commands, privacy-first script injection, Playwright E2E testing, and CI/Release workflows.
+- **[Concept & Roadmap](Concept-and-Roadmap)** — Product vision, end-to-end architecture diagrams, browser support matrix, and phased delivery roadmap.
 
 ## Quick Links
 
