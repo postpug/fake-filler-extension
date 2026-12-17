@@ -1,0 +1,80 @@
+name: Bug Report
+description: Report a bug or form-filling issue in PostPug Fake Filler
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue with **PostPug Fake Filler**! Please never include real API keys (`ppk_...`), passwords, or sensitive customer data.
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      description: Which browser are you using?
+      options:
+        - Google Chrome
+        - Brave
+        - Microsoft Edge
+        - Mozilla Firefox
+        - Arc / Other Chromium
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Extension Version
+      description: Version shown in your browser's extensions page (e.g. 1.0.0)
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - ChromeOS
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce the issue?
+      placeholder: |
+        1. Open registration page ...
+        2. Click "Fill Form" / press Alt+Shift+F
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior / Console Errors
+      description: What happened instead? Paste any errors from `chrome://extensions` or DevTools console.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Affected Form HTML / Additional Context (Optional)
+      description: If a specific input field was missed or misclassified, pasting the sanitized `<input>` / `<label>` snippet helps us fix it quickly.
+    validations:
+      required: false

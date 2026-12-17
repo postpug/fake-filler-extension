@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Bug,
   Check,
   Copy,
   ExternalLink,
@@ -12,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { resolveUiLanguage, t, type UiLanguage } from '../../lib/i18n';
+import { getBugReportUrl } from '../../lib/support';
 import {
   getLastPersona,
   getSettings,
@@ -360,9 +362,20 @@ export default function App() {
 
       <footer className="flex items-center justify-between text-[11px] text-pp-ink-muted pt-0.5">
         <span>{t(lang, 'shortcutHint')}</span>
-        <a href="https://docs.postpug.io" target="_blank" rel="noreferrer" className="hover:text-pp-ink">
-          {t(lang, 'docsLink')}
-        </a>
+        <div className="flex items-center gap-3">
+          <a
+            href={getBugReportUrl()}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 hover:text-pp-accent transition"
+          >
+            <Bug className="w-3 h-3" />
+            {t(lang, 'reportBug')}
+          </a>
+          <a href="https://docs.postpug.io" target="_blank" rel="noreferrer" className="hover:text-pp-ink">
+            {t(lang, 'docsLink')}
+          </a>
+        </div>
       </footer>
     </div>
   );

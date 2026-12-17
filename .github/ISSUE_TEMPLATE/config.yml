@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: PostPug Documentation
+    url: https://docs.postpug.io
+    about: Read the PostPug User Manual, Developer Guide & Sandbox API docs
+  - name: PostPug Contact (No GitHub Account)
+    url: https://postpug.io/contact/
+    about: Reach the PostPug team directly if you prefer not to use GitHub

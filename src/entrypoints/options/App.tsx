@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, Globe, KeyRound, Save, XCircle } from 'lucide-react';
+import { Bug, CheckCircle2, ExternalLink, Globe, KeyRound, Lightbulb, Save, XCircle } from 'lucide-react';
 import { resolveUiLanguage, t, type UiLanguageSetting } from '../../lib/i18n';
 import {
   DEFAULT_SETTINGS,
@@ -9,6 +9,7 @@ import {
   type PostPugSettings,
 } from '../../lib/platform/storage';
 import { testPostPugConnection } from '../../lib/postpug-api';
+import { getBugReportUrl, getFeatureRequestUrl } from '../../lib/support';
 
 export default function App() {
   const [form, setForm] = useState<PostPugSettings>(DEFAULT_SETTINGS);
@@ -228,6 +229,39 @@ export default function App() {
             )}
           </div>
         </form>
+
+        {/* Feedback & Bug Reports */}
+        <section className="rounded-2xl bg-pp-surface border border-pp-border p-6 space-y-3 shadow-xs">
+          <div className="flex items-center gap-2">
+            <Bug className="w-4 h-4 text-pp-accent" />
+            <h2 className="font-semibold text-base">{t(lang, 'feedbackSectionTitle')}</h2>
+          </div>
+          <p className="text-xs text-pp-ink-muted leading-relaxed">
+            {t(lang, 'feedbackSectionDesc')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={getBugReportUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pp-surface-2 hover:bg-pp-bg border border-pp-border text-xs font-semibold text-pp-ink transition"
+            >
+              <Bug className="w-3.5 h-3.5 text-pp-accent" />
+              {t(lang, 'reportBug')}
+              <ExternalLink className="w-3 h-3 text-pp-ink-muted" />
+            </a>
+            <a
+              href={getFeatureRequestUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pp-surface hover:bg-pp-surface-2 border border-pp-border text-xs font-medium text-pp-ink-secondary transition"
+            >
+              <Lightbulb className="w-3.5 h-3.5 text-pp-accent" />
+              {t(lang, 'requestFeature')}
+              <ExternalLink className="w-3 h-3 text-pp-ink-muted" />
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   );

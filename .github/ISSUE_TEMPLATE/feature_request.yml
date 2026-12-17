@@ -1,0 +1,32 @@
+name: Feature Request
+description: Suggest a new feature, field heuristic, or browser integration
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the testing or workflow friction you're facing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How would you like PostPug Fake Filler to behave?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Primary Browser
+      options:
+        - All Browsers
+        - Google Chrome / Brave
+        - Microsoft Edge
+        - Mozilla Firefox
+    validations:
+      required: false
