@@ -17,7 +17,7 @@ verify:extension:
     - npm ci || npm install
     - npm run compile
     - npm test
-    - npm run build:all
+    - npm run build
   artifacts:
     paths:
       - .output/
@@ -63,8 +63,6 @@ package:extension:
   script:
     - npm ci || npm install
     - npm run zip
-    - npm run zip:edge
-    - npm run zip:firefox
   artifacts:
     name: "postpug-fake-filler-extension-${CI_COMMIT_REF_SLUG}"
     paths:

@@ -51,10 +51,7 @@ jobs:
           npm test
 
       - name: Build & Zip Chrome, Edge, and Firefox MV3 packages
-        run: |
-          npm run zip
-          npm run zip:edge
-          npm run zip:firefox
+        run: npm run zip
 
       - name: Prepare release assets & checksums
         shell: bash

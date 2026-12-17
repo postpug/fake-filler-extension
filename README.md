@@ -1,44 +1,105 @@
-# PostPug Fake Filler (`postpug/fake-filler-extension`)
+<div align="center">
+  <a href="https://postpug.io">
+    <img src="docs/assets/postpug-logo.png" alt="PostPug Logo" width="220" />
+  </a>
 
-> Smart fake-data form filler browser extension for **Google Chrome** (plus Firefox, Edge & Brave via Manifest V3) with native **PostPug Sandbox Inbox** integration.
+  <h1>PostPug Fake Filler</h1>
 
-Fill registration, checkout, and onboarding forms in one click with realistic, consistent fake test personas — and automatically route every triggered confirmation email, OTP code, or magic link straight into your **PostPug Sandbox Inbox** (`app.postpug.io`).
+  <p>
+    <strong>Smart form filler browser extension for Google Chrome, Brave, Microsoft Edge &amp; Mozilla Firefox</strong><br />
+    with native <strong>PostPug Sandbox Inbox</strong> integration.
+  </p>
+
+  <p>
+    <a href="https://github.com/postpug/fake-filler-extension/releases/latest"><img src="https://img.shields.io/github/v/release/postpug/fake-filler-extension?style=for-the-badge&color=B8732A" alt="Latest Release" /></a>
+    <a href="https://postpug.io"><img src="https://img.shields.io/badge/Website-postpug.io-181412?style=for-the-badge" alt="Website" /></a>
+    <a href="https://docs.postpug.io"><img src="https://img.shields.io/badge/Docs-docs.postpug.io-433B35?style=for-the-badge" alt="Documentation" /></a>
+    <a href="https://app.postpug.io"><img src="https://img.shields.io/badge/Dashboard-app.postpug.io-2E6F40?style=for-the-badge" alt="Dashboard" /></a>
+  </p>
+</div>
+
+---
+
+## What is PostPug?
+
+**[PostPug](https://postpug.io)** is an EU-hosted **Email Delivery & Testing Platform** built for developers, QA teams, and modern engineering organizations. It combines **Live Transactional & Bulk Email Delivery** with **Isolated Email Sandboxes** (dedicated catch-all / plus-addressed test inboxes, HTML & spam checks, and a real-time Inbox API) — starting with a **Free Sandbox plan**.
 
 ## Why PostPug Fake Filler?
 
-Traditional fake-filler extensions generate throwaway addresses like `john.doe@example.com` whose emails vanish into the void. **PostPug Fake Filler** closes the loop:
+Traditional fake-filler extensions generate throwaway addresses like `john.doe@example.com` whose confirmation, double opt-in, and password-reset emails disappear into the void. **PostPug Fake Filler** closes the testing loop:
 
-- **One-Click Smart Form Filling:** Detects inputs by `type`, `autocomplete`, `name`, `id`, `placeholder`, and `<label>` (EN & DE) and fills consistent personas including matching passwords.
-- **Automatic Plus-Addressing:** Generates unique deliverable sandbox addresses (`<alias>-<hash>+<persona-tag>@sandbox.postpug.io`) so every test run is unique while landing in the same PostPug inbox — on `localhost`, staging, or live test environments.
-- **Real-Time Inbox & Action Extraction:** Connects to `https://api.postpug.io` using your scoped Inbox API Key (`ppk_...`, works on the Free plan) and streams incoming emails via SSE (`email.received`) to surface OTP codes and confirmation links directly in Chrome.
-- **Privacy First:** Minimal Manifest V3 permissions (`activeTab`, `storage`, `sidePanel` / `sidebar_action`, `contextMenus`) — no invasive `<all_urls>` background scraping.
-- **Universal Multi-Browser Build:** Built from a single WXT + WebExtensions Manifest V3 codebase targeting **Google Chrome**, **Brave**, **Microsoft Edge**, and **Mozilla Firefox**.
+- **One-Click Smart Form Filling (`Alt+Shift+F`):** Detects inputs by `type`, `autocomplete`, `name`, `id`, `placeholder`, and `<label>` (EN & DE) and fills consistent personas including matching strong passwords.
+- **Automatic PostPug Plus-Addressing:** Generates unique deliverable sandbox addresses (`<alias>-<hash>+<persona-tag>@sandbox.postpug.io`) so every test signup is unique while landing in the same PostPug inbox — on `localhost`, staging, or live test environments.
+- **Built-In Sandbox Inbox Preview:** Connects directly to `https://api.postpug.io` via your scoped Inbox API Key (`ppk_...`, works on the Free plan) and displays the latest captured emails right inside the popup.
+- **Multi-Language UI (EN & DE):** Automatically detects your browser language on install (German when `de*`, otherwise English fallback) with a 1-click **`EN | DE`** switcher in the popup and options page.
+- **Privacy First:** Minimal Manifest V3 permissions (`activeTab`, `scripting`, `storage`, `contextMenus`, `notifications`) and `host_permissions` strictly scoped to `https://api.postpug.io/*` — zero `<all_urls>` background scraping.
 
-## Development & Multi-Browser Builds
+---
+
+## Download & Manual Installation
+
+Grab the latest pre-built `.zip` package for your browser from **[GitHub Releases](https://github.com/postpug/fake-filler-extension/releases/latest)**:
+
+| Browser | Release Asset | How to Load |
+| --- | --- | --- |
+| **Google Chrome / Brave / Arc** | `postpug-fake-filler-<version>-chrome.zip` | Unzip → open `chrome://extensions` → enable **Developer mode** → **Load unpacked** |
+| **Microsoft Edge** | `postpug-fake-filler-<version>-edge.zip` | Unzip → open `edge://extensions` → enable **Developer mode** → **Load unpacked** |
+| **Mozilla Firefox (MV3)** | `postpug-fake-filler-<version>-firefox.zip` | Unzip → open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `manifest.json` |
+
+---
+
+## Development & Unified Build Commands
+
+Built from a single **WXT + React 19 + TypeScript + Tailwind CSS v4** codebase targeting all major browsers uniformly:
 
 ```bash
 npm install
+
+# Build all browsers (Chrome, Edge & Firefox) at once
+npm run build
+
+# Or build a single target browser
+npm run build:chrome
+npm run build:edge
+npm run build:firefox
+
+# Package store-ready .zip archives (all or per browser)
+npm run zip
+npm run zip:chrome
+npm run zip:edge
+npm run zip:firefox
+
+# Local dev mode with hot reload
+npm run dev:chrome
+npm run dev:edge
+npm run dev:firefox
+```
+
+### Testing (Unit & Multi-Browser E2E)
+
+```bash
+# Typecheck + Vitest unit tests
+npm run compile
 npm test
 
-# Build all browsers (Chrome, Edge, Firefox)
-npm run build:all
-
-# Run Playwright E2E suite (Chrome, Edge & Firefox) with screenshots & WebM recordings
+# Playwright E2E suite (Chrome, Edge & Firefox MV3 + Mozilla addons-linter)
 npx playwright install chromium firefox
+npm run build
 npm run test:e2e
 ```
 
-Screenshots, WebM screen recordings, and the HTML report are written to `e2e-artifacts/` (and archived automatically by GitLab CI in the `e2e:browsers` job).
+Screenshots, WebM screen recordings, and the Playwright HTML report are written to `e2e-artifacts/` (and archived automatically by GitLab CI in the `e2e:browsers` job).
 
-Load `.output/chrome-mv3/` via `chrome://extensions` (Developer Mode → *Load unpacked*), `.output/edge-mv3/` in Edge, or `.output/firefox-mv3/manifest.json` via `about:debugging` in Firefox.
+See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full architecture and roadmap.
 
-See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full product specification, technical architecture, and phased implementation roadmap.
+---
 
 ## Links
 
 - Website: [https://postpug.io](https://postpug.io)
 - Documentation: [https://docs.postpug.io](https://docs.postpug.io)
 - PostPug App: [https://app.postpug.io](https://app.postpug.io)
+- Releases: [https://github.com/postpug/fake-filler-extension/releases](https://github.com/postpug/fake-filler-extension/releases)
 
 ## License
 
