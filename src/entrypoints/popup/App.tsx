@@ -321,6 +321,30 @@ export default function App() {
           </div>
         </div>
 
+        {settings?.authMode === 'account' && settings.availableInboxes.length > 1 && (
+          <select
+            aria-label={t(lang, 'switchInboxLabel')}
+            value={settings.inboxId}
+            onChange={(e) => {
+              const nextInbox = settings.availableInboxes.find((i) => i.id === e.target.value);
+              void saveSettings({
+                inboxId: e.target.value,
+                sandboxEmail: nextInbox?.sandboxEmail || settings.sandboxEmail,
+              }).then((updated) => {
+                setSettings(updated);
+                void loadMessages(updated);
+              });
+            }}
+            className="w-full px-2.5 py-1.5 rounded-lg border border-pp-border bg-pp-bg text-xs font-medium text-pp-ink focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+          >
+            {settings.availableInboxes.map((inb) => (
+              <option key={inb.id} value={inb.id}>
+                {inb.name}
+              </option>
+            ))}
+          </select>
+        )}
+
         {!connected ? (
           <div className="rounded-lg bg-pp-surface-2/70 p-2.5 space-y-2 text-xs text-pp-ink-secondary">
             <p>

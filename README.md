@@ -111,9 +111,9 @@ See **[Concept & Architecture](https://github.com/postpug/fake-filler-extension/
 - [x] Sandboxed HTML email preview + Spam/HTML compatibility summary
 
 ### Phase 3 — Growth, OAuth & Browser Store Launch
-- [ ] PostPug Account OAuth login for workspace & inbox switching
-- [ ] Automated store publishing via GitLab CI (Chrome Web Store, Microsoft Edge Add-ons, Firefox AMO)
-- [ ] Dedicated product section on `postpug.io` & bilingual guide on `docs.postpug.io`
+- [x] PostPug Account sign-in for workspace & inbox switching (Options & Popup)
+- [x] Automated store publishing via GitLab CI (Chrome Web Store, Microsoft Edge Add-ons, Firefox AMO)
+- [x] Dedicated product section on `postpug.io` & bilingual guide on `docs.postpug.io`
 
 ---
 

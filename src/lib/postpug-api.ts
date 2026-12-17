@@ -1,4 +1,4 @@
-import type { PostPugSettings } from './platform/storage';
+import type { InboxSummary, PostPugSettings, WorkspaceSummary } from './platform/storage';
 
 export interface PostPugMessageSummary {
   id: string;
@@ -30,12 +30,34 @@ export interface PostPugStreamEvent {
   };
 }
 
+export interface AccountLoginResult {
+  token: string;
+  email: string;
+  workspaces: WorkspaceSummary[];
+}
+
 interface MessagesResponse {
   messages: PostPugMessageSummary[];
 }
 
+export function buildAuthHeaders(settings: PostPugSettings): Record<string, string> {
+  if (settings.authMode === 'account' && settings.authToken) {
+    return {
+      Authorization: `Bearer ${settings.authToken}`,
+    };
+  }
+  if (settings.apiKey) {
+    return {
+      'X-API-Key': settings.apiKey,
+    };
+  }
+  return {};
+}
+
 export function isPostPugConfigured(settings: PostPugSettings): boolean {
-  return Boolean(settings.apiKey && settings.inboxId);
+  const hasCreds =
+    settings.authMode === 'account' ? Boolean(settings.authToken) : Boolean(settings.apiKey);
+  return hasCreds && Boolean(settings.inboxId);
 }
 
 export function getAppInboxUrl(inboxId?: string): string {
@@ -45,13 +67,94 @@ export function getAppInboxUrl(inboxId?: string): string {
   return 'https://app.postpug.io';
 }
 
+export async function loginPostPugAccount(
+  apiBaseUrl: string,
+  email: string,
+  password: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<AccountLoginResult> {
+  const base = apiBaseUrl.trim().replace(/\/+$/, '') || 'https://api.postpug.io';
+  const response = await fetchImpl(`${base}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ email: email.trim(), password }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Sign-in failed (${response.status})`);
+  }
+
+  const data = (await response.json()) as {
+    token?: string;
+    accessToken?: string;
+    user?: { email?: string };
+    workspaces?: Array<{ id: string; name?: string }>;
+  };
+
+  const token = data.token ?? data.accessToken ?? '';
+  if (!token) {
+    throw new Error('Authentication response did not include an access token.');
+  }
+
+  const workspaces: WorkspaceSummary[] = Array.isArray(data.workspaces)
+    ? data.workspaces.map((w) => ({ id: w.id, name: w.name || w.id }))
+    : [];
+
+  return {
+    token,
+    email: data.user?.email || email.trim(),
+    workspaces,
+  };
+}
+
+export async function fetchWorkspaceInboxes(
+  apiBaseUrl: string,
+  authToken: string,
+  workspaceId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<InboxSummary[]> {
+  const base = apiBaseUrl.trim().replace(/\/+$/, '') || 'https://api.postpug.io';
+  const url = `${base}/api/v1/workspaces/${encodeURIComponent(workspaceId)}/inboxes`;
+  const response = await fetchImpl(url, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+      Accept: 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load inboxes (${response.status})`);
+  }
+
+  const data = (await response.json()) as {
+    inboxes?: Array<{
+      id: string;
+      name?: string;
+      emailAddress?: string;
+      sandboxEmail?: string;
+      address?: string;
+    }>;
+  };
+
+  const raw = Array.isArray(data.inboxes) ? data.inboxes : [];
+  return raw.map((inb) => ({
+    id: inb.id,
+    name: inb.name || inb.id,
+    sandboxEmail: inb.sandboxEmail || inb.emailAddress || inb.address || '',
+  }));
+}
+
 export async function fetchRecentMessages(
   settings: PostPugSettings,
   options: { limit?: number; search?: string } = {},
   fetchImpl: typeof fetch = fetch,
 ): Promise<PostPugMessageSummary[]> {
   if (!isPostPugConfigured(settings)) {
-    throw new Error('PostPug Inbox API Key and Inbox ID are required.');
+    throw new Error('PostPug credentials and Inbox ID are required.');
   }
 
   const limit = options.limit ?? 5;
@@ -64,7 +167,7 @@ export async function fetchRecentMessages(
   const response = await fetchImpl(url.toString(), {
     method: 'GET',
     headers: {
-      'X-API-Key': settings.apiKey,
+      ...buildAuthHeaders(settings),
       Accept: 'application/json',
     },
   });
@@ -83,14 +186,14 @@ export async function fetchMessageDetail(
   fetchImpl: typeof fetch = fetch,
 ): Promise<PostPugMessageDetail> {
   if (!isPostPugConfigured(settings)) {
-    throw new Error('PostPug Inbox API Key and Inbox ID are required.');
+    throw new Error('PostPug credentials and Inbox ID are required.');
   }
 
   const url = `${settings.apiBaseUrl}/api/inboxes/${encodeURIComponent(settings.inboxId)}/messages/${encodeURIComponent(messageId)}`;
   const response = await fetchImpl(url, {
     method: 'GET',
     headers: {
-      'X-API-Key': settings.apiKey,
+      ...buildAuthHeaders(settings),
       Accept: 'application/json',
     },
   });
@@ -120,8 +223,8 @@ export async function testPostPugConnection(
 
 /**
  * Subscribes to PostPug's real-time SSE endpoint (`GET /api/v1/inboxes/{inboxId}/stream`)
- * using `fetch()` streaming so `X-API-Key` can be sent securely in request headers.
- * Returns a cleanup function that aborts the connection.
+ * using `fetch()` streaming so `X-API-Key` or `Authorization: Bearer <jwt>` can be sent
+ * securely in request headers. Returns a cleanup function that aborts the connection.
  */
 export function subscribeInboxStream(
   settings: PostPugSettings,
@@ -142,7 +245,7 @@ export function subscribeInboxStream(
       const response = await fetchImpl(url, {
         method: 'GET',
         headers: {
-          'X-API-Key': settings.apiKey,
+          ...buildAuthHeaders(settings),
           Accept: 'text/event-stream',
         },
         signal: controller.signal,
