@@ -1,0 +1,82 @@
+name: Update Contributors
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-contributors:
+    name: Refresh README Contributors Mosaic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Contributors Mosaic in README.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+
+          const raw = execFileSync(
+            'gh',
+            ['api', '--paginate', `repos/${process.env.REPO}/contributors?anon=false`],
+            { encoding: 'utf8' },
+          );
+
+          const contributors = JSON.parse(raw).filter(
+            (u) => u && u.type === 'User' && !String(u.login).endsWith('[bot]'),
+          );
+
+          const perRow = 6;
+          const rows = [];
+          for (let i = 0; i < contributors.length; i += perRow) {
+            const slice = contributors.slice(i, i + perRow);
+            const cells = slice
+              .map(
+                (u) =>
+                  `    <td align="center" valign="top" width="110">\n` +
+                  `      <a href="${u.html_url}">\n` +
+                  `        <img src="https://github.com/${u.login}.png?size=80" width="64" height="64" alt="${u.login}" style="border-radius:50%" /><br />\n` +
+                  `        <sub><b>${u.login}</b></sub>\n` +
+                  `      </a>\n` +
+                  `    </td>`,
+              )
+              .join('\n');
+            rows.push(`  <tr>\n${cells}\n  </tr>`);
+          }
+
+          const block = `<!-- CONTRIBUTORS:START -->\n<table>\n${rows.join('\n')}\n</table>\n<!-- CONTRIBUTORS:END -->`;
+          const readme = fs.readFileSync('README.md', 'utf8');
+          const updated = readme.replace(
+            /<!-- CONTRIBUTORS:START -->[\s\S]*?<!-- CONTRIBUTORS:END -->/,
+            block,
+          );
+
+          if (updated !== readme) {
+            fs.writeFileSync('README.md', updated);
+            console.log(`Updated README.md with ${contributors.length} contributor(s).`);
+          } else {
+            console.log('Contributors mosaic already up to date.');
+          }
+          EOF
+
+      - name: Commit updated README.md if changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "No contributor changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs(readme): update contributors mosaic [skip ci]"
+          git push
