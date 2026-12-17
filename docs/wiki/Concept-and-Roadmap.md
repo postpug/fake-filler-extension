@@ -133,22 +133,6 @@ fake-filler-extension/
 
 ---
 
-## 5. Phased Implementation Roadmap
+## 5. Roadmap
 
-### Phase 1 — MVP
-- [x] Scaffold project with WXT + React 19 + TypeScript + Tailwind CSS v4
-- [x] Implement Smart Form Filler engine (EN & DE heuristics, consistent persona, password matching)
-- [x] Implement PostPug Inbox API Key (`ppk_...`) connection + automatic `+tag` plus-addressing
-- [x] Build Popup UI: Fill Form, Copy Email/Password, recent 5 messages, "Open in PostPug"
-- [x] Add keyboard shortcut (`Alt+Shift+F`) and right-click context menu
-
-### Phase 2 — Live Inbox & Power-User Features
-- [ ] Build Chrome Side Panel with live SSE stream (`email.received`)
-- [ ] Auto-extract OTP codes (1-click copy) and confirmation links (1-click open)
-- [ ] Add custom field rules & per-domain profiles (e.g. fixed test passwords per staging host)
-- [ ] Add sandboxed HTML preview + Spam/HTML compatibility summary
-
-### Phase 3 — Growth, Multi-Browser & Store Launch
-- [ ] Add PostPug Account OAuth login for workspace & inbox switching
-- [ ] Package & verify Firefox Manifest V3 build alongside Chrome Web Store release
-- [ ] Add product section on `postpug/site` (`postpug.io`) and bilingual guide in `postpug/docs` (`docs.postpug.io`)
+The live phased implementation roadmap is maintained directly in the repository **[README.md — Roadmap](https://github.com/postpug/fake-filler-extension#roadmap)**.

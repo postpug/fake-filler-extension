@@ -90,7 +90,30 @@ npm run test:e2e
 
 Screenshots, WebM screen recordings, and the Playwright HTML report are written to `e2e-artifacts/` (and archived automatically by GitLab CI in the `e2e:browsers` job).
 
-See **[Concept & Roadmap](https://github.com/postpug/fake-filler-extension/wiki/Concept-and-Roadmap)** in the GitHub Wiki for the full architecture and phased roadmap.
+See **[Concept & Architecture](https://github.com/postpug/fake-filler-extension/wiki/Concept-and-Roadmap)** in the GitHub Wiki for the full product concept and technical architecture.
+
+---
+
+## Roadmap
+
+### Phase 1 — MVP (`v1.0.0` Shipped)
+- [x] Universal multi-browser scaffold with WXT + React 19 + TypeScript + Tailwind CSS v4 (Chrome, Brave, Edge & Firefox MV3)
+- [x] Smart Form Filler engine (EN & DE heuristics, consistent persona, matching strong passwords)
+- [x] PostPug Inbox API Key (`ppk_...`) connection + automatic `+tag` plus-addressing
+- [x] Popup & Options UI with EN/DE multi-language support (auto-detected from browser, 1-click switcher), recent 5 messages & direct Bug Report links
+- [x] Keyboard shortcut (`Alt+Shift+F`) and right-click context menus
+- [x] Playwright multi-browser E2E suite (Chrome, Edge, Firefox + Mozilla `addons-linter`) & automated GitHub Releases
+
+### Phase 2 — Live Inbox & Power-User Features
+- [ ] Chrome Side Panel & Firefox Sidebar with live SSE stream (`email.received`)
+- [ ] Auto-extract OTP codes (1-click copy) and confirmation links (1-click open)
+- [ ] Custom field rules & per-domain profiles (e.g. fixed test passwords per staging host)
+- [ ] Sandboxed HTML email preview + Spam/HTML compatibility summary
+
+### Phase 3 — Growth, OAuth & Browser Store Launch
+- [ ] PostPug Account OAuth login for workspace & inbox switching
+- [ ] Automated store publishing via GitLab CI (Chrome Web Store, Microsoft Edge Add-ons, Firefox AMO)
+- [ ] Dedicated product section on `postpug.io` & bilingual guide on `docs.postpug.io`
 
 ---
 
