@@ -11,7 +11,8 @@ Traditional fake-filler extensions generate throwaway addresses like `john.doe@e
 - **One-Click Smart Form Filling:** Detects inputs by `type`, `autocomplete`, `name`, `id`, `placeholder`, and `<label>` (EN & DE) and fills consistent personas including matching passwords.
 - **Automatic Plus-Addressing:** Generates unique deliverable sandbox addresses (`<alias>-<hash>+<persona-tag>@sandbox.postpug.io`) so every test run is unique while landing in the same PostPug inbox — on `localhost`, staging, or live test environments.
 - **Real-Time Inbox & Action Extraction:** Connects to `https://api.postpug.io` using your scoped Inbox API Key (`ppk_...`, works on the Free plan) and streams incoming emails via SSE (`email.received`) to surface OTP codes and confirmation links directly in Chrome.
-- **Privacy First:** Minimal Manifest V3 permissions (`activeTab`, `storage`, `sidePanel`, `contextMenus`) — no invasive `<all_urls>` background scraping.
+- **Privacy First:** Minimal Manifest V3 permissions (`activeTab`, `storage`, `sidePanel` / `sidebar_action`, `contextMenus`) — no invasive `<all_urls>` background scraping.
+- **Universal Multi-Browser Build:** Built from a single WXT + WebExtensions Manifest V3 codebase targeting **Google Chrome**, **Brave**, **Microsoft Edge**, and **Mozilla Firefox**.
 
 ## Status
 

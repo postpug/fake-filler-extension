@@ -4,8 +4,9 @@ This public repository hosts **PostPug Fake Filler** (Google Chrome Manifest V3 
 
 ## 1. Architecture & Tech Stack
 
-- **Standard:** Manifest V3 (Chrome, Edge, Brave, Arc, Firefox).
-- **Framework:** WXT + React 19 + TypeScript + Tailwind CSS v4.
+- **Universal Multi-Browser Architecture:** Single shared codebase using **WXT + WebExtensions Manifest V3** targeting **Google Chrome** (primary), **Brave** (Chromium/CWS), **Microsoft Edge**, and **Mozilla Firefox** from one repository.
+- **Browser Abstraction Rule:** Always use WXT's cross-browser `browser.*` API instead of raw `chrome.*` calls, and isolate any browser-specific differences (e.g. Chrome `sidePanel` vs. Firefox `sidebar_action`) inside `src/lib/platform/`.
+- **UI & Build Stack:** React 19 + TypeScript + Tailwind CSS v4.
 - **API Integration:** Direct calls to customer-facing PostPug endpoints (`https://api.postpug.io`) using scoped Inbox API Keys (`ppk_...`) or User JWTs:
   - `GET /api/inboxes/{inboxId}/messages`
   - `GET /api/inboxes/{inboxId}/messages/{messageId}`

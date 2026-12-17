@@ -21,6 +21,8 @@ verify:extension:
       npm ci || npm install
       npm test --if-present
       npm run build
+      npm run build:edge --if-present
+      npm run build:firefox --if-present
   cache:
     key: npm-fake-filler-extension-$CI_COMMIT_REF_SLUG
     paths:
@@ -43,6 +45,8 @@ package:extension:
       fi
       npm ci || npm install
       npm run zip
+      npm run zip:edge --if-present
+      npm run zip:firefox --if-present
   artifacts:
     name: "postpug-fake-filler-extension-${CI_COMMIT_REF_SLUG}"
     paths:

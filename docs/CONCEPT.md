@@ -76,19 +76,33 @@ sequenceDiagram
 
 ---
 
-## 4. Technical Architecture (Manifest V3)
+## 4. Universal Multi-Browser Architecture (Single Codebase)
+
+Just like Flutter compiles one codebase for multiple platforms, **PostPug Fake Filler** uses **WXT + WebExtensions Manifest V3** so **95%+ of the code is shared** across all major browsers, while browser-specific APIs are isolated behind a thin adapter layer (`src/lib/platform/`).
+
+### Browser Support & Store Distribution Matrix
+
+| Browser | Engine | Target / Build | Store / Distribution | Browser-Specific Handling |
+| --- | --- | --- | --- | --- |
+| **Google Chrome** *(Primary)* | Chromium (MV3) | `wxt build -b chrome` | Chrome Web Store | Native `chrome.sidePanel` API |
+| **Brave** | Chromium (MV3) | Same as Chrome | Chrome Web Store (direct install) | 100% compatible with Chrome build |
+| **Microsoft Edge** | Chromium (MV3) | `wxt build -b edge` | Microsoft Edge Add-ons | Dedicated Edge package / manifest metadata |
+| **Mozilla Firefox** | Gecko (MV3) | `wxt build -b firefox` | Firefox Add-ons (AMO) | `sidebar_action` adapter + `browser_specific_settings.gecko` |
+| **Safari** *(Optional future)* | WebKit | `safari-web-extension-converter` | Mac App Store | Wraps the shared WebExtension bundle if needed later |
+
+### Technical Stack
 
 | Area | Choice | Rationale |
 | --- | --- | --- |
-| **Standard** | **Manifest V3** | Required for Chrome Web Store; cross-browser compatible (Chrome, Edge, Brave, Arc, Firefox). |
-| **Framework / Build** | **WXT** + **React 19** + **TypeScript** + **Tailwind CSS v4** | Fast extension HMR, type-safe manifest generation, first-class Chrome & Firefox packaging. |
+| **Standard** | **WebExtensions Manifest V3** | Unified cross-browser standard supported by Chrome, Edge, Brave, and Firefox. |
+| **Framework / Build** | **WXT** + **React 19** + **TypeScript** + **Tailwind CSS v4** | Native multi-browser targets (`chrome`, `edge`, `firefox`), unified `browser.*` API polyfill, automatic manifest generation, and `.zip` store packaging. |
 | **Data Generator** | Lightweight locale-aware generator | Small bundle (< 300 KB), zero network calls during form fill. |
 | **PostPug API Client** | Direct REST & SSE calls to `https://api.postpug.io` (`X-API-Key: ppk_...`) | Uses existing `/api/inboxes/{inboxId}/messages` and `/api/v1/inboxes/{inboxId}/stream` endpoints directly. |
 | **Design System** | PostPug Brand Palette (`#FAF8F5` Canvas, `#1C1714` Ink, `#B8732A` Caramel/Amber) | Visual consistency with `postpug.io` and `app.postpug.io`. |
-| **Permissions (Privacy First)** | `activeTab`, `scripting`, `storage`, `contextMenus`, `sidePanel`, `notifications` + host permission strictly for `https://api.postpug.io/*` | Avoids invasive `<all_urls>` read access, speeds up Chrome Web Store review, builds developer trust. |
-| **CI/CD** | **GitLab CI (`.gitlab-ci.yml`)** + SemVer tags (`v0.1.0`, ...) | Aligned with PostPug CI/CD conventions; builds & archives store-ready `.zip` packages. |
+| **Permissions (Privacy First)** | `activeTab`, `scripting`, `storage`, `contextMenus`, `sidePanel` / `sidebar_action`, `notifications` + host permission strictly for `https://api.postpug.io/*` | Avoids invasive `<all_urls>` read access, speeds up store reviews across Chrome, Edge, and Firefox. |
+| **CI/CD** | **GitLab CI (`.gitlab-ci.yml`)** + SemVer tags (`v0.1.0`, ...) | Builds and packages separate store-ready `.zip` artifacts for Chrome, Edge, and Firefox from every release tag. |
 
-### Planned Directory Structure
+### Planned Directory Structure (Shared Core + Thin Platform Adapters)
 
 ```text
 fake-filler-extension/
@@ -99,19 +113,21 @@ fake-filler-extension/
 ├── docs/
 │   └── CONCEPT.md
 ├── package.json
-├── wxt.config.ts
+├── wxt.config.ts                # Multi-browser manifest generator (chrome, edge, firefox)
 └── src/
-    ├── entrypoints/
-    │   ├── background.ts        # Service worker (context menus, API/SSE, notifications)
+    ├── entrypoints/             # Shared UI & extension entrypoints (95%+ shared)
+    │   ├── background.ts        # Service worker / background script (context menus, API/SSE)
     │   ├── content.ts           # DOM form detection & filling
     │   ├── popup/               # Quick popup (fill, last persona, recent emails)
-    │   ├── sidepanel/           # Live PostPug mini-inbox (SSE + OTP/link extraction)
+    │   ├── sidepanel/           # Live PostPug mini-inbox (Chrome Side Panel & Firefox Sidebar)
     │   └── options/             # Settings (API key, locale, custom field rules)
     ├── lib/
+    │   ├── platform/            # Thin browser-specific adapters (~5% of codebase)
+    │   │   ├── panel.ts         # chrome.sidePanel vs Firefox browser.sidebarAction
+    │   │   └── storage.ts       # Typed browser.storage.local wrapper
     │   ├── filler/              # Heuristics & locale data generators (EN/DE)
     │   ├── postpug-api.ts       # Sandbox API & SSE client
-    │   ├── extractors.ts        # OTP & confirmation link parser
-    │   └── storage.ts           # Typed chrome.storage.local wrapper
+    │   └── extractors.ts        # OTP & confirmation link parser
     └── assets/                  # PostPug icons (16, 32, 48, 128px)
 ```
 
