@@ -90,8 +90,10 @@ export function classifyInputField(el: HTMLInputElement | HTMLTextAreaElement, d
   if (/\b(benutzername|username|user[\s_-]?name|login|handle)\b/.test(signal)) return 'username';
   if (/\b(telefon|phone|mobile|handy|rufnummer|tel)\b/.test(signal)) return 'phone';
   if (/\b(firma|unternehmen|company|organization|organisation|org)\b/.test(signal)) return 'company';
-  if (/\b(hausnummer|house[\s_-]?number|street[\s_-]?number|hnr)\b/.test(signal)) return 'houseNumber';
-  if (/\b(stra(?:ss|ß|s)e|street|address|adresse|anschrift)\b/.test(signal)) return 'street';
+  const hasStreetWord = /\b(stra(?:ss|ß|s)e|street|address|adresse|anschrift)\b/.test(signal);
+  const hasHouseNumberWord = /\b(hausnummer|house[\s_-]?number|street[\s_-]?number|hnr)\b/.test(signal);
+  if (hasHouseNumberWord && !hasStreetWord) return 'houseNumber';
+  if (hasStreetWord) return 'street';
   if (/\b(plz|postleitzahl|zip|postal[\s_-]?code|postcode)\b/.test(signal)) return 'postalCode';
   if (/\b(stadt|ort|wohnort|city|town)\b/.test(signal)) return 'city';
   if (/\b(land|country)\b/.test(signal)) return 'country';

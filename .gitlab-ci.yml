@@ -1,5 +1,6 @@
 stages:
   - verify
+  - e2e
   - package
 
 workflow:
@@ -13,18 +14,39 @@ verify:extension:
   stage: verify
   image: node:22-alpine
   script:
-    - |
-      if [ ! -f package.json ]; then
-        echo "No package.json yet (planning phase) — skipping build."
-        exit 0
-      fi
-      npm ci || npm install
-      npm test --if-present
-      npm run build
-      npm run build:edge --if-present
-      npm run build:firefox --if-present
+    - npm ci || npm install
+    - npm run compile
+    - npm test
+    - npm run build:all
+  artifacts:
+    paths:
+      - .output/
+    expire_in: 1 day
   cache:
     key: npm-fake-filler-extension-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+
+e2e:browsers:
+  stage: e2e
+  image: node:22-bookworm
+  needs:
+    - job: verify:extension
+      artifacts: true
+  script:
+    - npm ci || npm install
+    - npx playwright install --with-deps chromium firefox
+    - npm run test:e2e
+  artifacts:
+    when: always
+    name: "postpug-fake-filler-e2e-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - e2e-artifacts/screenshots/
+      - e2e-artifacts/videos/
+      - e2e-artifacts/playwright-report/
+    expire_in: 14 days
+  cache:
+    key: npm-fake-filler-e2e-$CI_COMMIT_REF_SLUG
     paths:
       - node_modules/
 
@@ -33,20 +55,16 @@ package:extension:
   image: node:22-alpine
   needs:
     - job: verify:extension
+    - job: e2e:browsers
   rules:
     - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+/
     - if: $CI_PIPELINE_SOURCE == "web"
       when: manual
   script:
-    - |
-      if [ ! -f package.json ]; then
-        echo "No package.json yet — skipping package."
-        exit 0
-      fi
-      npm ci || npm install
-      npm run zip
-      npm run zip:edge --if-present
-      npm run zip:firefox --if-present
+    - npm ci || npm install
+    - npm run zip
+    - npm run zip:edge
+    - npm run zip:firefox
   artifacts:
     name: "postpug-fake-filler-extension-${CI_COMMIT_REF_SLUG}"
     paths:

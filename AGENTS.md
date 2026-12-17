@@ -38,15 +38,20 @@ Align popup, side panel, and options UI with `postpug.io`:
 - Use **GitLab CI (`.gitlab-ci.yml`)** exclusively. Never create GitHub Actions workflows (`.github/workflows/`).
 - Follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) for extension releases.
 
-## 3. Verification
+## 3. Verification & Visual E2E Previews
 
-Once Phase 1 scaffolding is in place, run before committing:
+Before opening a Pull Request, run typecheck, unit tests, multi-browser builds, and the Playwright E2E suite (Chrome, Edge, and Firefox):
 
 ```bash
 npm install
+npm run compile
 npm test
-npm run build
+npm run build:all
+npm run test:e2e
 ```
+
+- **Mandatory Session Screenshots / Recordings:** Every session modifying extension UI, form filling, or browser behavior must run `npm run test:e2e` and attach/embed the resulting screenshots (`e2e-artifacts/screenshots/`) and screen recording links (`e2e-artifacts/videos/`) directly in the session report so changes can be reviewed visually.
+- **GitLab CI Artifacts:** The `e2e:browsers` job in `.gitlab-ci.yml` runs the full suite and preserves screenshots, WebM recordings, and the Playwright HTML report for 14 days.
 
 ## 4. Roadmap Reference
 
