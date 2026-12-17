@@ -1,4 +1,5 @@
-const REPO_ISSUES_BASE = 'https://github.com/postpug/fake-filler-extension/issues/new';
+const REPO_BASE = 'https://github.com/postpug/fake-filler-extension';
+const REPO_ISSUES_BASE = `${REPO_BASE}/issues/new`;
 
 export function getExtensionVersion(): string {
   try {
@@ -25,4 +26,12 @@ export function getFeatureRequestUrl(): string {
   const url = new URL(REPO_ISSUES_BASE);
   url.searchParams.set('template', 'feature_request.yml');
   return url.toString();
+}
+
+export function getWikiUrl(): string {
+  return `${REPO_BASE}/wiki`;
+}
+
+export function getUserManualUrl(): string {
+  return `${REPO_BASE}/wiki/User-Manual`;
 }

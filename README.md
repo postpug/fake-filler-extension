@@ -96,10 +96,12 @@ See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full architecture and roadmap.
 
 ## Links
 
+- Extension Wiki (User Manual & Developer Notes): [GitHub Wiki](https://github.com/postpug/fake-filler-extension/wiki)
+- Releases: [GitHub Releases](https://github.com/postpug/fake-filler-extension/releases)
+- Report a Bug: [Bug Report Form](https://github.com/postpug/fake-filler-extension/issues/new?template=bug_report.yml)
 - Website: [https://postpug.io](https://postpug.io)
 - Documentation: [https://docs.postpug.io](https://docs.postpug.io)
 - PostPug App: [https://app.postpug.io](https://app.postpug.io)
-- Releases: [https://github.com/postpug/fake-filler-extension/releases](https://github.com/postpug/fake-filler-extension/releases)
 
 ## License
 
