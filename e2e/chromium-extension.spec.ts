@@ -233,6 +233,10 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
     await expect(popupPage.getByRole('button', { name: 'Fill Form' })).toBeVisible();
     await expect(popupPage.getByText('qa-e2e+lena-weber-4821@sandbox.postpug.io').first()).toBeVisible();
     await expect(popupPage.getByText('Bitte bestätige deine Registrierung bei Acme Cloud')).toBeVisible();
+    await expect(popupPage.getByRole('link', { name: 'Report a Bug' })).toHaveAttribute(
+      'href',
+      /github\.com\/postpug\/fake-filler-extension\/issues\/new\?template=bug_report\.yml&version=/,
+    );
 
     await popupPage.screenshot({ path: path.join(screenshotDir, '05-popup-with-email-en.png'), fullPage: true });
 
@@ -241,13 +245,18 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
     await expect(popupPage.getByText('Sandbox verbunden')).toBeVisible();
     await expect(popupPage.getByRole('button', { name: 'Formular füllen' })).toBeVisible();
     await expect(popupPage.getByRole('button', { name: 'Neue E-Mail' })).toBeVisible();
+    await expect(popupPage.getByRole('link', { name: 'Fehler melden' })).toBeVisible();
 
     await popupPage.screenshot({ path: path.join(screenshotDir, '06-popup-with-email-de.png'), fullPage: true });
 
-    // Verify Options page also reflects persisted German language
+    // Verify Options page also reflects persisted German language + Bug Report section
     await optionsPage.reload();
     await expect(optionsPage.getByText('PostPug Sandbox-Verbindung')).toBeVisible();
     await expect(optionsPage.getByRole('button', { name: 'Einstellungen speichern' })).toBeVisible();
+    await expect(optionsPage.getByRole('link', { name: 'Fehler melden' })).toHaveAttribute(
+      'href',
+      /github\.com\/postpug\/fake-filler-extension\/issues\/new\?template=bug_report\.yml&version=/,
+    );
     await optionsPage.screenshot({ path: path.join(screenshotDir, '07-options-de.png'), fullPage: true });
   });
 });

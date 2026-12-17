@@ -121,6 +121,13 @@ const EN_MESSAGES = {
   // Context menu
   contextFillForm: 'Fill Form with PostPug',
   contextFillEmail: 'Insert PostPug Email Only',
+
+  // Support & Bug Reports
+  reportBug: 'Report a Bug',
+  requestFeature: 'Request a Feature',
+  feedbackSectionTitle: 'Feedback & Bug Reports',
+  feedbackSectionDesc:
+    'Found a form that did not fill properly or ran into a bug? Open our pre-filled GitHub Bug Report form directly — your extension version is attached automatically.',
 } as const;
 
 export type MessageKey = keyof typeof EN_MESSAGES;
@@ -196,6 +203,13 @@ const DE_MESSAGES: Record<MessageKey, string> = {
   // Context menu
   contextFillForm: 'Formular mit PostPug füllen',
   contextFillEmail: 'Nur PostPug-E-Mail einfügen',
+
+  // Support & Bug Reports
+  reportBug: 'Fehler melden',
+  requestFeature: 'Feature vorschlagen',
+  feedbackSectionTitle: 'Feedback & Fehler melden',
+  feedbackSectionDesc:
+    'Ein Formular wurde nicht richtig ausgefüllt oder du hast einen Fehler entdeckt? Öffne direkt unser vorausgefülltes GitHub-Fehlerformular – deine Extension-Version wird automatisch eingetragen.',
 };
 
 const DICTIONARIES: Record<UiLanguage, Record<MessageKey, string>> = {
