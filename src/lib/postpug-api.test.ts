@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchRecentMessages, getAppInboxUrl, testPostPugConnection } from './postpug-api';
+import {
+  buildAuthHeaders,
+  fetchRecentMessages,
+  fetchWorkspaceInboxes,
+  getAppInboxUrl,
+  loginPostPugAccount,
+  testPostPugConnection,
+} from './postpug-api';
 import { DEFAULT_SETTINGS, type PostPugSettings } from './platform/storage';
 
 const configuredSettings: PostPugSettings = {
@@ -13,6 +20,57 @@ describe('PostPug Sandbox API client', () => {
   it('builds the PostPug app inbox URL', () => {
     expect(getAppInboxUrl('inb_staging')).toBe('https://app.postpug.io/inboxes/inb_staging');
     expect(getAppInboxUrl()).toBe('https://app.postpug.io');
+  });
+
+  it('selects Bearer JWT header in account mode and X-API-Key in apiKey mode', () => {
+    expect(buildAuthHeaders(configuredSettings)).toEqual({ 'X-API-Key': 'ppk_sandbox_test123' });
+    expect(
+      buildAuthHeaders({
+        ...DEFAULT_SETTINGS,
+        authMode: 'account',
+        authToken: 'jwt_abc_123',
+      }),
+    ).toEqual({ Authorization: 'Bearer jwt_abc_123' });
+  });
+
+  it('logs into a PostPug account and fetches workspace inboxes', async () => {
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          token: 'jwt_test_token',
+          user: { email: 'qa@acme.example' },
+          workspaces: [{ id: 'ws_1', name: 'Acme QA' }],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          inboxes: [
+            { id: 'inb_1', name: 'Staging', sandboxEmail: 'staging-1a2b@sandbox.postpug.io' },
+          ],
+        }),
+      });
+
+    const login = await loginPostPugAccount(
+      'https://api.postpug.io',
+      'qa@acme.example',
+      'secret',
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(login.token).toBe('jwt_test_token');
+    expect(login.workspaces).toEqual([{ id: 'ws_1', name: 'Acme QA' }]);
+
+    const inboxes = await fetchWorkspaceInboxes(
+      'https://api.postpug.io',
+      login.token,
+      'ws_1',
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(inboxes).toEqual([
+      { id: 'inb_1', name: 'Staging', sandboxEmail: 'staging-1a2b@sandbox.postpug.io' },
+    ]);
   });
 
   it('fetches recent messages with X-API-Key header', async () => {

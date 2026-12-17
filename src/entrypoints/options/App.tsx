@@ -7,6 +7,8 @@ import {
   Globe,
   KeyRound,
   Lightbulb,
+  LogIn,
+  LogOut,
   Plus,
   Save,
   Sliders,
@@ -23,7 +25,11 @@ import {
   type FillerLocale,
   type PostPugSettings,
 } from '../../lib/platform/storage';
-import { testPostPugConnection } from '../../lib/postpug-api';
+import {
+  fetchWorkspaceInboxes,
+  loginPostPugAccount,
+  testPostPugConnection,
+} from '../../lib/postpug-api';
 import { getBugReportUrl, getFeatureRequestUrl, getUserManualUrl } from '../../lib/support';
 
 function parseCustomRulesInput(raw: string): CustomFieldRule[] {
@@ -47,12 +53,90 @@ export default function App() {
   const [savedBanner, setSavedBanner] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [newHost, setNewHost] = useState('');
   const [newFixedPwd, setNewFixedPwd] = useState('');
   const [newTagPrefix, setNewTagPrefix] = useState('');
   const [newRulesText, setNewRulesText] = useState('');
 
   const lang = resolveUiLanguage(form.uiLanguage);
+
+  const handleAccountSignIn = async () => {
+    if (!loginEmail.trim() || !loginPassword) return;
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      const loginRes = await loginPostPugAccount(form.apiBaseUrl, loginEmail, loginPassword);
+      const firstWs = loginRes.workspaces[0];
+      const inboxes = firstWs
+        ? await fetchWorkspaceInboxes(form.apiBaseUrl, loginRes.token, firstWs.id)
+        : [];
+      const firstInbox = inboxes[0];
+
+      const saved = await saveSettings({
+        ...form,
+        authMode: 'account',
+        authToken: loginRes.token,
+        accountEmail: loginRes.email,
+        workspaces: loginRes.workspaces,
+        workspaceId: firstWs?.id ?? '',
+        availableInboxes: inboxes,
+        inboxId: firstInbox?.id ?? '',
+        sandboxEmail: firstInbox?.sandboxEmail ?? form.sandboxEmail,
+      });
+      setForm(saved);
+      setLoginPassword('');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Sign-in failed');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleWorkspaceChange = async (workspaceId: string) => {
+    if (!form.authToken) return;
+    try {
+      const inboxes = await fetchWorkspaceInboxes(form.apiBaseUrl, form.authToken, workspaceId);
+      const firstInbox = inboxes[0];
+      const saved = await saveSettings({
+        ...form,
+        workspaceId,
+        availableInboxes: inboxes,
+        inboxId: firstInbox?.id ?? '',
+        sandboxEmail: firstInbox?.sandboxEmail ?? form.sandboxEmail,
+      });
+      setForm(saved);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Failed to load workspace inboxes');
+    }
+  };
+
+  const handleInboxSelect = async (inboxId: string) => {
+    const selected = form.availableInboxes.find((i) => i.id === inboxId);
+    const saved = await saveSettings({
+      ...form,
+      inboxId,
+      sandboxEmail: selected?.sandboxEmail || form.sandboxEmail,
+    });
+    setForm(saved);
+  };
+
+  const handleAccountSignOut = async () => {
+    const saved = await saveSettings({
+      ...form,
+      authMode: 'apiKey',
+      authToken: '',
+      accountEmail: '',
+      workspaceId: '',
+      workspaces: [],
+      availableInboxes: [],
+    });
+    setForm(saved);
+    setAuthError(null);
+  };
 
   const handleAddProfile = async () => {
     const hostPattern = newHost.trim();
@@ -141,71 +225,214 @@ export default function App() {
         <form onSubmit={handleSave} className="space-y-6">
           {/* PostPug Sandbox Connection */}
           <section className="rounded-2xl bg-pp-surface border border-pp-border p-6 space-y-4 shadow-xs">
-            <div className="flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-pp-accent" />
-              <h2 className="font-semibold text-base">{t(lang, 'sandboxSectionTitle')}</h2>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-pp-accent" />
+                <h2 className="font-semibold text-base">{t(lang, 'sandboxSectionTitle')}</h2>
+              </div>
+              <div className="inline-flex rounded-lg border border-pp-border bg-pp-bg p-0.5 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, authMode: 'apiKey' })}
+                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                    form.authMode === 'apiKey'
+                      ? 'bg-pp-accent text-white'
+                      : 'text-pp-ink-muted hover:text-pp-ink'
+                  }`}
+                >
+                  {t(lang, 'authTabApiKey')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, authMode: 'account' })}
+                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                    form.authMode === 'account'
+                      ? 'bg-pp-accent text-white'
+                      : 'text-pp-ink-muted hover:text-pp-ink'
+                  }`}
+                >
+                  {t(lang, 'authTabAccount')}
+                </button>
+              </div>
             </div>
-            <p className="text-xs text-pp-ink-muted">
-              {t(lang, 'sandboxSectionHelpPrefix')}{' '}
-              <a href="https://app.postpug.io" target="_blank" rel="noreferrer" className="underline text-pp-accent">
-                app.postpug.io
-              </a>
-              {t(lang, 'sandboxSectionHelpSuffix')}
-            </p>
 
-            <div className="space-y-3">
-              <div>
-                <label htmlFor="sandboxEmail" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                  {t(lang, 'labelSandboxEmail')}
-                </label>
-                <input
-                  id="sandboxEmail"
-                  type="email"
-                  placeholder="staging-a1b2@sandbox.postpug.io"
-                  value={form.sandboxEmail}
-                  onChange={(e) => setForm({ ...form, sandboxEmail: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
-                />
-                <p className="mt-1 text-[11px] text-pp-ink-muted">
-                  {t(lang, 'helpSandboxEmailPrefix')} <code>+lena-weber-4821</code>
-                  {t(lang, 'helpSandboxEmailSuffix')}
+            {form.authMode === 'account' ? (
+              <div className="space-y-3">
+                {!form.authToken ? (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="accountEmail" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                          {t(lang, 'labelAccountEmail')}
+                        </label>
+                        <input
+                          id="accountEmail"
+                          type="email"
+                          placeholder="you@acme.example"
+                          value={loginEmail}
+                          onChange={(e) => setLoginEmail(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="accountPassword" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                          {t(lang, 'labelAccountPassword')}
+                        </label>
+                        <input
+                          id="accountPassword"
+                          type="password"
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleAccountSignIn()}
+                      disabled={signingIn || !loginEmail.trim() || !loginPassword}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-pp-accent hover:bg-pp-accent-hover text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      {signingIn ? t(lang, 'signingIn') : t(lang, 'signInButton')}
+                    </button>
+                    {authError && (
+                      <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                        {authError}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-pp-accent-soft/70 border border-pp-accent/25 px-3.5 py-2.5 text-xs">
+                      <span className="font-medium text-pp-ink">
+                        {t(lang, 'signedInAs', { email: form.accountEmail || 'PostPug' })}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleAccountSignOut()}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-pp-surface border border-pp-border text-pp-ink-secondary hover:bg-pp-bg font-medium cursor-pointer"
+                      >
+                        <LogOut className="w-3 h-3" />
+                        {t(lang, 'signOutButton')}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="workspaceSelect" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                          {t(lang, 'labelWorkspace')}
+                        </label>
+                        <select
+                          id="workspaceSelect"
+                          value={form.workspaceId}
+                          onChange={(e) => void handleWorkspaceChange(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                        >
+                          {form.workspaces.map((ws) => (
+                            <option key={ws.id} value={ws.id}>
+                              {ws.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label htmlFor="inboxSelect" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                          {t(lang, 'labelActiveInbox')}
+                        </label>
+                        <select
+                          id="inboxSelect"
+                          value={form.inboxId}
+                          onChange={(e) => void handleInboxSelect(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                        >
+                          {form.availableInboxes.map((inb) => (
+                            <option key={inb.id} value={inb.id}>
+                              {inb.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {form.sandboxEmail && (
+                      <p className="text-[11px] text-pp-ink-muted font-mono">
+                        Sandbox: {form.sandboxEmail}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-pp-ink-muted">
+                  {t(lang, 'sandboxSectionHelpPrefix')}{' '}
+                  <a href="https://app.postpug.io" target="_blank" rel="noreferrer" className="underline text-pp-accent">
+                    app.postpug.io
+                  </a>
+                  {t(lang, 'sandboxSectionHelpSuffix')}
                 </p>
-              </div>
 
-              <div>
-                <label htmlFor="inboxId" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                  {t(lang, 'labelInboxId')}
-                </label>
-                <input
-                  id="inboxId"
-                  type="text"
-                  placeholder="inb_staging"
-                  value={form.inboxId}
-                  onChange={(e) => setForm({ ...form, inboxId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
-                />
-              </div>
+                <div className="space-y-3">
+                  <div>
+                    <label htmlFor="sandboxEmail" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                      {t(lang, 'labelSandboxEmail')}
+                    </label>
+                    <input
+                      id="sandboxEmail"
+                      type="email"
+                      placeholder="staging-a1b2@sandbox.postpug.io"
+                      value={form.sandboxEmail}
+                      onChange={(e) => setForm({ ...form, sandboxEmail: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                    />
+                    <p className="mt-1 text-[11px] text-pp-ink-muted">
+                      {t(lang, 'helpSandboxEmailPrefix')} <code>+lena-weber-4821</code>
+                      {t(lang, 'helpSandboxEmailSuffix')}
+                    </p>
+                  </div>
 
-              <div>
-                <label htmlFor="apiKey" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                  {t(lang, 'labelApiKey')} (<code>ppk_...</code>)
-                </label>
-                <input
-                  id="apiKey"
-                  type="password"
-                  placeholder="ppk_sandbox_..."
-                  value={form.apiKey}
-                  onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
-                />
-              </div>
-            </div>
+                  <div>
+                    <label htmlFor="inboxId" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                      {t(lang, 'labelInboxId')}
+                    </label>
+                    <input
+                      id="inboxId"
+                      type="text"
+                      placeholder="inb_staging"
+                      value={form.inboxId}
+                      onChange={(e) => setForm({ ...form, inboxId: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="apiKey" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                      {t(lang, 'labelApiKey')} (<code>ppk_...</code>)
+                    </label>
+                    <input
+                      id="apiKey"
+                      type="password"
+                      placeholder="ppk_sandbox_..."
+                      value={form.apiKey}
+                      onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             <div className="flex items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={handleTest}
-                disabled={testing || !form.apiKey || !form.inboxId}
+                disabled={
+                  testing ||
+                  !form.inboxId ||
+                  (form.authMode === 'account' ? !form.authToken : !form.apiKey)
+                }
                 className="px-3.5 py-2 rounded-xl border border-pp-border bg-pp-surface-2 hover:bg-pp-bg text-xs font-semibold text-pp-ink transition cursor-pointer disabled:opacity-50"
               >
                 {testing ? t(lang, 'testingConnection') : t(lang, 'testConnection')}

@@ -5,6 +5,18 @@ import {
 } from '../i18n';
 
 export type FillerLocale = 'de-DE' | 'en-US';
+export type AuthMode = 'apiKey' | 'account';
+
+export interface WorkspaceSummary {
+  id: string;
+  name: string;
+}
+
+export interface InboxSummary {
+  id: string;
+  name: string;
+  sandboxEmail: string;
+}
 
 export interface CustomFieldRule {
   pattern: string;
@@ -20,7 +32,13 @@ export interface DomainProfile {
 }
 
 export interface PostPugSettings {
+  authMode: AuthMode;
   apiKey: string;
+  authToken: string;
+  accountEmail: string;
+  workspaceId: string;
+  workspaces: WorkspaceSummary[];
+  availableInboxes: InboxSummary[];
   inboxId: string;
   sandboxEmail: string;
   apiBaseUrl: string;
@@ -54,7 +72,13 @@ export interface GeneratedPersona {
 }
 
 export const DEFAULT_SETTINGS: PostPugSettings = {
+  authMode: 'apiKey',
   apiKey: '',
+  authToken: '',
+  accountEmail: '',
+  workspaceId: '',
+  workspaces: [],
+  availableInboxes: [],
   inboxId: '',
   sandboxEmail: '',
   apiBaseUrl: 'https://api.postpug.io',
@@ -81,6 +105,8 @@ export async function getSettings(): Promise<PostPugSettings> {
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
+    workspaces: Array.isArray(stored.workspaces) ? stored.workspaces : [],
+    availableInboxes: Array.isArray(stored.availableInboxes) ? stored.availableInboxes : [],
     domainProfiles: Array.isArray(stored.domainProfiles) ? stored.domainProfiles : [],
   };
 }
@@ -100,6 +126,8 @@ export async function initializeSettingsOnInstall(): Promise<PostPugSettings> {
     uiLanguage: detected,
     locale: defaultFillerLocaleForLanguage(detected),
     ...existing,
+    workspaces: Array.isArray(existing?.workspaces) ? existing.workspaces : [],
+    availableInboxes: Array.isArray(existing?.availableInboxes) ? existing.availableInboxes : [],
     domainProfiles: Array.isArray(existing?.domainProfiles) ? existing.domainProfiles : [],
   };
   await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: next });
@@ -112,11 +140,18 @@ export async function saveSettings(partial: Partial<PostPugSettings>): Promise<P
     ...current,
     ...partial,
     apiKey: (partial.apiKey ?? current.apiKey).trim(),
+    authToken: (partial.authToken ?? current.authToken).trim(),
+    accountEmail: (partial.accountEmail ?? current.accountEmail).trim(),
+    workspaceId: (partial.workspaceId ?? current.workspaceId).trim(),
     inboxId: (partial.inboxId ?? current.inboxId).trim(),
     sandboxEmail: (partial.sandboxEmail ?? current.sandboxEmail).trim(),
     apiBaseUrl:
       (partial.apiBaseUrl ?? current.apiBaseUrl).trim().replace(/\/+$/, '') ||
       DEFAULT_SETTINGS.apiBaseUrl,
+    workspaces: Array.isArray(partial.workspaces) ? partial.workspaces : current.workspaces,
+    availableInboxes: Array.isArray(partial.availableInboxes)
+      ? partial.availableInboxes
+      : current.availableInboxes,
     domainProfiles: Array.isArray(partial.domainProfiles)
       ? partial.domainProfiles
       : current.domainProfiles,

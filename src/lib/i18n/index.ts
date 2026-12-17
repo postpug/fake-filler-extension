@@ -162,6 +162,19 @@ const EN_MESSAGES = {
   addProfile: 'Add Domain Profile',
   removeProfile: 'Remove',
   noProfilesYet: 'No domain profiles configured yet.',
+
+  // Phase 3: Account Sign-In & Workspace/Inbox Switcher
+  authTabApiKey: 'Inbox API Key',
+  authTabAccount: 'PostPug Account',
+  labelAccountEmail: 'PostPug Account Email',
+  labelAccountPassword: 'Password',
+  signInButton: 'Sign in to PostPug',
+  signingIn: 'Signing in…',
+  signOutButton: 'Sign out',
+  signedInAs: 'Signed in as {email}',
+  labelWorkspace: 'Workspace',
+  labelActiveInbox: 'Active Sandbox Inbox',
+  switchInboxLabel: 'Inbox',
 } as const;
 
 export type MessageKey = keyof typeof EN_MESSAGES;
@@ -278,6 +291,19 @@ const DE_MESSAGES: Record<MessageKey, string> = {
   addProfile: 'Domain-Profil hinzufügen',
   removeProfile: 'Entfernen',
   noProfilesYet: 'Noch keine Domain-Profile angelegt.',
+
+  // Phase 3: Account Sign-In & Workspace/Inbox Switcher
+  authTabApiKey: 'Inbox API-Key',
+  authTabAccount: 'PostPug Account',
+  labelAccountEmail: 'PostPug Account E-Mail',
+  labelAccountPassword: 'Passwort',
+  signInButton: 'Bei PostPug anmelden',
+  signingIn: 'Melde an…',
+  signOutButton: 'Abmelden',
+  signedInAs: 'Angemeldet als {email}',
+  labelWorkspace: 'Workspace',
+  labelActiveInbox: 'Aktive Sandbox Inbox',
+  switchInboxLabel: 'Inbox',
 };
 
 const DICTIONARIES: Record<UiLanguage, Record<MessageKey, string>> = {
