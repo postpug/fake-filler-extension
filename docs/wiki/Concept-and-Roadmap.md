@@ -85,10 +85,11 @@ Just like Flutter compiles one codebase for multiple platforms, **PostPug Fake F
 | Browser | Engine | Target / Build | Store / Distribution | Browser-Specific Handling |
 | --- | --- | --- | --- | --- |
 | **Google Chrome** *(Primary)* | Chromium (MV3) | `wxt build -b chrome` | Chrome Web Store | Native `chrome.sidePanel` API |
-| **Brave** | Chromium (MV3) | Same as Chrome | Chrome Web Store (direct install) | 100% compatible with Chrome build |
+| **Brave / Vivaldi / Arc** | Chromium (MV3) | Same as Chrome | Chrome Web Store (direct install) | 100% compatible with Chrome build |
 | **Microsoft Edge** | Chromium (MV3) | `wxt build -b edge` | Microsoft Edge Add-ons | Dedicated Edge package / manifest metadata |
+| **Opera / Opera GX** | Chromium (MV3) | Same as Chrome (`-b chrome`) | Opera Add-ons (`addons.opera.com/developer/`) | Compatible with Chrome MV3 package |
 | **Mozilla Firefox** | Gecko (MV3) | `wxt build -b firefox` | Firefox Add-ons (AMO) | `sidebar_action` adapter + `browser_specific_settings.gecko` |
-| **Safari** *(Optional future)* | WebKit | `safari-web-extension-converter` | Mac App Store | Wraps the shared WebExtension bundle if needed later |
+| **Apple Safari** *(Phase 3)* | WebKit (MV3) | `wxt build -b safari` + `xcrun safari-web-extension-converter` | Apple App Store (macOS, iOS, iPadOS) | Native Xcode wrapper app + popup/window fallback (no `sidePanel`) |
 
 ### Technical Stack
 

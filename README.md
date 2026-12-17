@@ -6,7 +6,7 @@
   <h1>PostPug Fake Filler</h1>
 
   <p>
-    <strong>Smart form filler browser extension for Google Chrome, Brave, Microsoft Edge &amp; Mozilla Firefox</strong><br />
+    <strong>Smart form filler browser extension for Google Chrome, Brave, Vivaldi, Microsoft Edge, Opera, Mozilla Firefox &amp; Apple Safari</strong><br />
     with native <strong>PostPug Sandbox Inbox</strong> integration.
   </p>
 
@@ -42,9 +42,11 @@ Grab the latest pre-built `.zip` package for your browser from **[GitHub Release
 
 | Browser | Release Asset | How to Load |
 | --- | --- | --- |
-| **Google Chrome / Brave / Arc** | `postpug-fake-filler-<version>-chrome.zip` | Unzip → open `chrome://extensions` → enable **Developer mode** → **Load unpacked** |
+| **Google Chrome / Brave / Vivaldi / Arc** | `postpug-fake-filler-<version>-chrome.zip` | Unzip → open `chrome://extensions` → enable **Developer mode** → **Load unpacked** |
 | **Microsoft Edge** | `postpug-fake-filler-<version>-edge.zip` | Unzip → open `edge://extensions` → enable **Developer mode** → **Load unpacked** |
+| **Opera / Opera GX** | `postpug-fake-filler-<version>-chrome.zip` | Unzip → open `opera://extensions` → enable **Developer mode** → **Load unpacked** |
 | **Mozilla Firefox (MV3)** | `postpug-fake-filler-<version>-firefox.zip` | Unzip → open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `manifest.json` |
+| **Apple Safari (macOS / iOS)** | *Phase 3 (Xcode WebExtension wrapper)* | Built via `wxt build -b safari` + `xcrun safari-web-extension-converter` — see [Publishing & Browser Store Guide](https://github.com/postpug/fake-filler-extension/wiki/Publishing-and-Store-Guide#8-apple-safari-macos-ios--ipados) |
 
 ---
 
@@ -110,10 +112,11 @@ See **[Concept & Architecture](https://github.com/postpug/fake-filler-extension/
 - [x] Custom field rules & per-domain profiles (e.g. fixed test passwords per staging host)
 - [x] Sandboxed HTML email preview + Spam/HTML compatibility summary
 
-### Phase 3 — Growth, OAuth & Browser Store Launch
+### Phase 3 — Growth, Safari, OAuth & Browser Store Launch
 - [x] PostPug Account sign-in for workspace & inbox switching (Options & Popup)
 - [x] Automated store publishing via GitLab CI (Chrome Web Store, Microsoft Edge Add-ons, Firefox AMO)
 - [x] Dedicated product section on `postpug.io` & bilingual guide on `docs.postpug.io`
+- [ ] **Opera Add-ons** ([Opera Developer Portal](https://addons.opera.com/developer/)) & **Apple Safari Web Extension** (`wxt build -b safari` + Xcode `safari-web-extension-converter` wrapper for macOS/iOS & App Store Connect — see [Publishing & Browser Store Guide](https://github.com/postpug/fake-filler-extension/wiki/Publishing-and-Store-Guide))
 
 ---
 

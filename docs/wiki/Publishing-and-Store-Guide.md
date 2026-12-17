@@ -1,16 +1,18 @@
 # Publishing & Browser Store Guide
 
-This guide explains how to become a verified browser extension publisher and publish **PostPug Fake Filler** to the **Google Chrome Web Store** (also covering Brave, Arc, and other Chromium browsers), **Mozilla Firefox Add-ons (AMO)**, and **Microsoft Edge Add-ons**.
+This guide explains how to become a verified browser extension publisher and publish **PostPug Fake Filler** to the **Google Chrome Web Store** (also covering Brave, Vivaldi, and Arc), **Mozilla Firefox Add-ons (AMO)**, **Microsoft Edge Add-ons**, **Opera Add-ons**, and **Apple Safari (App Store)**.
 
 ---
 
 ## 1. Browser Stores at a Glance
 
-| Store | Browsers Covered | Developer Portal | Registration Fee | Account Type | Source Code Upload | Typical Review Time |
+| Store | Browsers Covered | Developer Portal | Registration Fee | Account Type | Source Code / Wrapper | Typical Review Time |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Chrome Web Store** | Google Chrome, Brave, Arc, Vivaldi, Opera | [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) | **USD $5** (one-time) | Google Account + 2FA | Not required | 1–3 business days |
-| **Firefox Add-ons (AMO)** | Mozilla Firefox (Desktop & Android) | [AMO Developer Hub](https://addons.mozilla.org/developers/) | **Free ($0)** | Mozilla Account + 2FA | **Required** (bundled/minified JS/TS) | Few hours – 5 business days |
+| **Chrome Web Store** | Google Chrome, Brave, Vivaldi, Arc *(also installable in Edge & Opera)* | [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) | **USD $5** (one-time) | Google Account + 2FA | Not required | 1–3 business days |
+| **Firefox Add-ons (AMO)** | Mozilla Firefox (Desktop & Android) | [AMO Developer Hub](https://addons.mozilla.org/developers/) | **Free ($0)** | Mozilla Account + 2FA | **Source ZIP required** (bundled JS/TS) | Few hours – 5 business days |
 | **Microsoft Edge Add-ons** | Microsoft Edge | [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/) | **Free ($0)** | Microsoft Account / Entra ID | Not required | 2–7 business days |
+| **Opera Add-ons** | Opera, Opera GX | [Opera Developer Portal](https://addons.opera.com/developer/) | **Free ($0)** | Opera Account | Not required (uses Chrome ZIP) | 3–10 business days |
+| **Apple Safari (App Store)** | Safari (macOS, iOS, iPadOS) | [App Store Connect](https://appstoreconnect.apple.com/) | **USD $99 / year** | Apple Developer Program + 2FA | **Xcode wrapper app** (`safari-web-extension-converter`) | 1–3 business days |
 
 > **Note on "Play Store" vs. Chrome Web Store:** Browser extensions for Google Chrome are **not** published through the Google Play Console (which is for Android apps), but through the dedicated **[Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)**.
 
@@ -21,14 +23,18 @@ This guide explains how to become a verified browser extension publisher and pub
 ```mermaid
 flowchart LR
     A["Bump Version & Tag (vX.Y.Z)"] --> B["Verify: compile, test, build, test:e2e"]
-    B --> C["Package ZIPs: npm run zip"]
+    B --> C["Package Builds: npm run zip"]
     C --> D["Chrome Web Store<br/>(*-chrome.zip)"]
     C --> E["Firefox AMO<br/>(*-firefox.zip + *-sources.zip)"]
     C --> F["Microsoft Edge Add-ons<br/>(*-edge.zip)"]
-    D --> G["Automated + Human Review"]
-    E --> G
-    F --> G
-    G --> H["Published & Auto-Updated to Users"]
+    C --> G["Opera Add-ons<br/>(*-chrome.zip)"]
+    C --> H["Apple Safari<br/>(Xcode Wrapper + App Store Connect)"]
+    D --> I["Automated + Human Review"]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J["Published & Auto-Updated to Users"]
 ```
 
 ---
@@ -195,13 +201,75 @@ Microsoft Edge can install extensions from the Chrome Web Store, but publishing 
 
 ---
 
-## 7. Common Rejection Reasons & How to Avoid Them
+## 7. Opera Add-ons (Opera & Opera GX)
+
+While Opera users can technically install extensions directly from the Chrome Web Store, publishing natively on **Opera Add-ons** makes **PostPug Fake Filler** discoverable in Opera's built-in extension catalog (`addons.opera.com`).
+
+### Step 1: Create a Publisher Account
+1. Go to the **[Opera Developer Portal](https://addons.opera.com/developer/)**.
+2. Sign in with or create a free **Opera Account** (`https://auth.opera.com/`).
+3. Registration is **free ($0)**.
+4. Official reference: [Opera Extensions Documentation — Publishing](https://dev.opera.com/extensions/publishing-guidelines/).
+
+### Step 2: Submit the Extension
+1. Opera uses the Chromium WebExtensions MV3 format, so you can upload the standard Chrome build (`.output/postpug-fake-filler-<version>-chrome.zip`).
+2. In the Opera Developer Portal, click **Upload Extension** and select the `.zip` archive.
+3. Fill in the listing details:
+   - Category: **Developer Tools**
+   - Short & full description, Privacy Policy URL (`https://postpug.io/privacy/`), Support URL (`https://github.com/postpug/fake-filler-extension/issues`), screenshots (`1280×800 px`), and `64×64` / `128×128 px` icons.
+   - Add **Moderator Notes** explaining that form filling works immediately without login (`@example.org`), and optional PostPug Sandbox Inbox features work with any free `ppk_...` key.
+4. Click **Submit for Moderation**.
+5. **Review Time:** Opera performs manual moderation, which typically takes **3–10 business days**.
+
+---
+
+## 8. Apple Safari (macOS, iOS & iPadOS)
+
+Unlike Chromium and Firefox stores, Safari Web Extensions are distributed as **native host apps** through the **Apple App Store** (Mac App Store and iOS/iPadOS App Store) via Xcode and App Store Connect.
+
+### Step 1: Enroll in the Apple Developer Program
+1. Enroll at **[developer.apple.com/programs](https://developer.apple.com/programs/)** (Individual or Organization — for companies, a **D-U-N-S Number** is required).
+2. Enable **2FA** on your Apple Account.
+3. Membership fee: **USD $99 / year** (covers macOS, iOS, iPadOS, and Safari extensions under one membership).
+4. **EU Digital Services Act (DSA) Compliance:** Complete the **Trader Status** declaration in **[App Store Connect](https://appstoreconnect.apple.com/)** (Business → Compliance) so the extension can be distributed in EU storefronts.
+5. Official reference: [Converting a web extension for Safari (Apple Developer)](https://developer.apple.com/documentation/safariservices/converting-a-web-extension-for-safari).
+
+### Step 2: Build & Wrap the WebExtension in Xcode (Requires macOS)
+1. Build the WebExtension bundle (without Chrome-only `sidePanel` APIs — Safari uses popup/window fallback):
+   ```bash
+   npx wxt build -b safari
+   ```
+2. On macOS with **Xcode** installed, generate the native Safari Web Extension wrapper project:
+   ```bash
+   xcrun safari-web-extension-converter .output/safari-mv3 \
+     --project-location ./safari-xcode \
+     --app-name "PostPug Fake Filler" \
+     --bundle-identifier io.postpug.fake-filler \
+     --macos-only
+   ```
+   *(Omit `--macos-only` to generate a universal macOS + iOS/iPadOS project.)*
+3. Open the generated `.xcodeproj` in Xcode, configure **Signing & Capabilities** with your Apple Developer Team, and test locally in Safari (**Safari → Settings → Developer → Allow unsigned extensions** during local testing).
+
+### Step 3: Submit via App Store Connect
+1. Create a new app record in **[App Store Connect](https://appstoreconnect.apple.com/)** with Bundle ID `io.postpug.fake-filler`.
+2. Archive and upload the build from Xcode (**Product → Archive → Distribute App → App Store Connect**).
+3. Complete the App Store listing:
+   - Category: **Developer Tools**
+   - Privacy Policy URL (`https://postpug.io/privacy/`) and **App Privacy** nutrition labels (declare *Data Not Collected* / optional user-initiated API requests).
+   - Screenshots (macOS `1280×800` or `2560×1600`; iOS if targeting mobile).
+   - **App Review Notes:** Explain how to enable the extension in *Safari → Settings → Extensions*, that form filling works offline with `@example.org`, and how to optionally connect a free PostPug Sandbox Inbox.
+4. Submit for **App Review** (typically **1–3 business days**).
+
+---
+
+## 9. Common Rejection Reasons & How to Avoid Them
 
 | Pitfall | Store(s) Affected | How PostPug Fake Filler Prevents It |
 | --- | --- | --- |
-| Broad `<all_urls>` host permissions | Chrome, Edge, Firefox | Uses WXT's unlisted script (`filler.ts`) + `activeTab` + `scripting`; `host_permissions` is strictly `["https://api.postpug.io/*"]`. |
+| Broad `<all_urls>` host permissions | Chrome, Edge, Firefox, Opera, Safari | Uses WXT's unlisted script (`filler.ts`) + `activeTab` + `scripting`; `host_permissions` is strictly `["https://api.postpug.io/*"]`. |
 | Missing source code archive or unbuildable instructions | Firefox AMO | `npm run zip:firefox` generates `*-sources.zip`; include exact Node.js version + `npm ci && npm run build:firefox`. |
-| Missing or generic Privacy Policy | Chrome, Edge, Firefox | Link directly to `https://postpug.io/privacy/` and clearly document local storage + optional `api.postpug.io` calls. |
-| Reviewer cannot test extension behind a login wall | Chrome, Edge, Firefox | Mention in reviewer notes that form filling works immediately without login (`@example.org` fallback). |
-| Missing EU DSA Trader information | Chrome Web Store | Complete the **Account → Trader status** verification in the Chrome Web Store Developer Dashboard before publishing in the EU. |
-| Remote-hosted JavaScript or `eval()` | Chrome, Edge, Firefox | Zero remote code; all assets are bundled at build time and untrusted email HTML is rendered inside a strict `<iframe sandbox="">`. |
+| Missing or generic Privacy Policy | All Stores | Link directly to `https://postpug.io/privacy/` and clearly document local storage + optional `api.postpug.io` calls. |
+| Reviewer cannot test extension behind a login wall | All Stores | Mention in reviewer notes that form filling works immediately without login (`@example.org` fallback). |
+| Missing EU DSA Trader information | Chrome Web Store, Apple App Store | Complete the **Trader status** verification in Chrome Developer Dashboard and App Store Connect before EU distribution. |
+| Chrome-only `sidePanel` API in Safari | Apple Safari | Guard `sidePanel` behind browser detection and provide a popup/window fallback for Safari WebKit. |
+| Remote-hosted JavaScript or `eval()` | All Stores | Zero remote code; all assets are bundled at build time and untrusted email HTML is rendered inside a strict `<iframe sandbox="">`. |
