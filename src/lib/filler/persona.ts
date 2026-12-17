@@ -1,48 +1,63 @@
 import type { FillerLocale, GeneratedPersona } from '../platform/storage';
 
 interface LocaleDataset {
+  salutations: string[];
   firstNames: string[];
   lastNames: string[];
   streets: string[];
-  cities: Array<{ city: string; postalCode: string }>;
+  addressLine2s: string[];
+  cities: Array<{ city: string; postalCode: string; state: string; stateCode: string }>;
   companies: string[];
+  jobTitles: string[];
   country: string;
+  countryCode: string;
   phonePrefix: string;
+  bic: string;
 }
 
 const DATASETS: Record<FillerLocale, LocaleDataset> = {
   'de-DE': {
+    salutations: ['Herr', 'Frau'],
     firstNames: ['Lena', 'Maximilian', 'Sophie', 'Jonas', 'Hannah', 'Lukas', 'Mia', 'Felix', 'Clara', 'Paul'],
     lastNames: ['Weber', 'Mueller', 'Schneider', 'Fischer', 'Meyer', 'Wagner', 'Becker', 'Hoffmann', 'Schulz', 'Koch'],
     streets: ['Hauptstrasse', 'Gartenweg', 'Lindenallee', 'Bahnhofstrasse', 'Bergstrasse', 'Schulstrasse', 'Ahornweg', 'Kirchplatz'],
+    addressLine2s: ['2. OG', '3. OG', 'Aufgang B', 'Etage 4', 'Hinterhaus'],
     cities: [
-      { city: 'Berlin', postalCode: '10115' },
-      { city: 'Muenchen', postalCode: '80331' },
-      { city: 'Hamburg', postalCode: '20095' },
-      { city: 'Koeln', postalCode: '50667' },
-      { city: 'Frankfurt am Main', postalCode: '60311' },
-      { city: 'Stuttgart', postalCode: '70173' },
-      { city: 'Leipzig', postalCode: '04109' },
+      { city: 'Berlin', postalCode: '10115', state: 'Berlin', stateCode: 'BE' },
+      { city: 'Muenchen', postalCode: '80331', state: 'Bayern', stateCode: 'BY' },
+      { city: 'Hamburg', postalCode: '20095', state: 'Hamburg', stateCode: 'HH' },
+      { city: 'Koeln', postalCode: '50667', state: 'Nordrhein-Westfalen', stateCode: 'NW' },
+      { city: 'Frankfurt am Main', postalCode: '60311', state: 'Hessen', stateCode: 'HE' },
+      { city: 'Stuttgart', postalCode: '70173', state: 'Baden-Wuerttemberg', stateCode: 'BW' },
+      { city: 'Leipzig', postalCode: '04109', state: 'Sachsen', stateCode: 'SN' },
     ],
     companies: ['Nordlicht GmbH', 'Alpenwerk AG', 'Rheinblick Digital GmbH', 'Elbe Systems GmbH', 'Werkstatt Cloud UG'],
+    jobTitles: ['Geschaeftsfuehrer', 'Technischer Leiter', 'Produktmanager', 'Softwareentwickler', 'Teamleiter Einkauf'],
     country: 'Deutschland',
+    countryCode: 'DE',
     phonePrefix: '+49 151',
+    bic: 'COBADEFFXXX',
   },
   'en-US': {
+    salutations: ['Mr.', 'Ms.'],
     firstNames: ['Emma', 'Liam', 'Olivia', 'Noah', 'Ava', 'Ethan', 'Sophia', 'Lucas', 'Maya', 'Owen'],
     lastNames: ['Miller', 'Parker', 'Brooks', 'Carter', 'Hayes', 'Bennett', 'Reed', 'Collins', 'Foster', 'Grant'],
     streets: ['Oak Street', 'Maple Avenue', 'Cedar Lane', 'Pinecrest Road', 'Parkview Drive', 'Elm Court', 'Riverbend Way'],
+    addressLine2s: ['Suite 200', 'Apt 4B', 'Floor 3', 'Unit 12', 'Building B'],
     cities: [
-      { city: 'Austin', postalCode: '78701' },
-      { city: 'Seattle', postalCode: '98101' },
-      { city: 'Denver', postalCode: '80202' },
-      { city: 'Boston', postalCode: '02108' },
-      { city: 'Portland', postalCode: '97204' },
-      { city: 'Chicago', postalCode: '60601' },
+      { city: 'Austin', postalCode: '78701', state: 'Texas', stateCode: 'TX' },
+      { city: 'Seattle', postalCode: '98101', state: 'Washington', stateCode: 'WA' },
+      { city: 'Denver', postalCode: '80202', state: 'Colorado', stateCode: 'CO' },
+      { city: 'Boston', postalCode: '02108', state: 'Massachusetts', stateCode: 'MA' },
+      { city: 'Portland', postalCode: '97204', state: 'Oregon', stateCode: 'OR' },
+      { city: 'Chicago', postalCode: '60601', state: 'Illinois', stateCode: 'IL' },
     ],
     companies: ['Acme Cloud Inc.', 'Northstar Labs LLC', 'Pinecone Systems Inc.', 'Harborline Tech', 'Summit Works Co.'],
+    jobTitles: ['Engineering Manager', 'Product Manager', 'Senior Software Engineer', 'Operations Lead', 'Head of QA'],
     country: 'United States',
+    countryCode: 'US',
     phonePrefix: '+1 415',
+    bic: 'CHASUS33XXX',
   },
 };
 
@@ -65,6 +80,46 @@ function randomDigits(length: number): string {
     out += String(randomInt(10));
   }
   return out;
+}
+
+function mod97(numericString: string): number {
+  let remainder = 0;
+  for (let i = 0; i < numericString.length; i++) {
+    remainder = (remainder * 10 + Number(numericString[i])) % 97;
+  }
+  return remainder;
+}
+
+/**
+ * Generates a syntactically valid German SEPA test IBAN with a correct ISO 7064 Mod-97-10 checksum.
+ */
+export function generateGermanTestIban(accountDigits = randomDigits(10)): string {
+  const bankCode = '37040044';
+  const normalizedAccount = accountDigits.replace(/\D/g, '').padStart(10, '0').slice(0, 10);
+  // 'DE' -> D=13, E=14, plus '00' for check digit calculation
+  const rearranged = `${bankCode}${normalizedAccount}131400`;
+  const checkDigits = String(98 - mod97(rearranged)).padStart(2, '0');
+  return `DE${checkDigits}${bankCode}${normalizedAccount}`;
+}
+
+export function generateVatId(locale: FillerLocale): string {
+  const firstDigit = String(1 + randomInt(9));
+  const rest = randomDigits(8);
+  return locale === 'de-DE' ? `DE${firstDigit}${rest}` : `US${firstDigit}${rest}`;
+}
+
+export function generateTaxId(locale: FillerLocale): string {
+  if (locale === 'de-DE') {
+    return `${1 + randomInt(9)}${randomDigits(2)}/${randomDigits(3)}/${randomDigits(5)}`;
+  }
+  return `${10 + randomInt(89)}-${randomDigits(7)}`;
+}
+
+export function generateCommercialRegister(locale: FillerLocale): string {
+  if (locale === 'de-DE') {
+    return `HRB ${10000 + randomInt(89999)} B`;
+  }
+  return `C${1000000 + randomInt(8999999)}`;
 }
 
 export function slugifyEmailTag(input: string): string {
@@ -140,8 +195,10 @@ export function generatePersona(options: {
   sandboxEmail?: string;
 }): GeneratedPersona {
   const dataset = DATASETS[options.locale] ?? DATASETS['de-DE'];
+  const salutation = pick(dataset.salutations);
   const firstName = pick(dataset.firstNames);
   const lastName = pick(dataset.lastNames);
+  const fullName = `${firstName} ${lastName}`;
   const suffix = randomDigits(4);
   const { email, usesPostPugSandbox } = buildTestEmail(
     options.sandboxEmail ?? '',
@@ -158,22 +215,34 @@ export function generatePersona(options: {
   const username = `${slugifyEmailTag(firstName)}.${slugifyEmailTag(lastName)}${suffix.slice(0, 2)}`;
 
   return {
+    salutation,
     firstName,
     lastName,
-    fullName: `${firstName} ${lastName}`,
+    fullName,
     username,
     email,
     password: generateStrongPassword(),
     phone: `${dataset.phonePrefix} ${randomDigits(3)} ${randomDigits(4)}`,
     company: pick(dataset.companies),
+    jobTitle: pick(dataset.jobTitles),
+    vatId: generateVatId(options.locale),
+    taxId: generateTaxId(options.locale),
+    commercialRegister: generateCommercialRegister(options.locale),
     street,
     houseNumber,
     streetAddress: options.locale === 'de-DE' ? `${street} ${houseNumber}` : `${houseNumber} ${street}`,
+    addressLine2: pick(dataset.addressLine2s),
     postalCode: location.postalCode,
     city: location.city,
+    state: location.state,
+    stateCode: location.stateCode,
     country: dataset.country,
+    countryCode: dataset.countryCode,
     birthDate: `${birthYear}-${birthMonth}-${birthDay}`,
     website: `https://${slugifyEmailTag(lastName)}.example`,
+    iban: generateGermanTestIban(),
+    bic: dataset.bic,
+    accountHolder: fullName,
     locale: options.locale,
     usesPostPugSandbox,
     generatedAt: new Date().toISOString(),

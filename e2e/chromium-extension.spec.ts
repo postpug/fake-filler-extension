@@ -165,6 +165,7 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
     expect(savedSettings.locale).toBe('de-DE');
 
     const persona = {
+      salutation: 'Frau',
       firstName: 'Lena',
       lastName: 'Weber',
       fullName: 'Lena Weber',
@@ -173,14 +174,25 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
       password: 'Pug!Test94#Secure',
       phone: '+49 151 482 9104',
       company: 'Nordlicht GmbH',
+      jobTitle: 'Produktmanager',
+      vatId: 'DE294817365',
+      taxId: '143/294/81736',
+      commercialRegister: 'HRB 48291 B',
       street: 'Lindenallee',
       houseNumber: '42',
       streetAddress: 'Lindenallee 42',
+      addressLine2: '2. OG',
       postalCode: '10115',
       city: 'Berlin',
+      state: 'Berlin',
+      stateCode: 'BE',
       country: 'Deutschland',
+      countryCode: 'DE',
       birthDate: '1992-05-14',
       website: 'https://weber.example',
+      iban: 'DE89370400440532013000',
+      bic: 'COBADEFFXXX',
+      accountHolder: 'Lena Weber',
       locale: savedSettings.locale ?? 'de-DE',
       usesPostPugSandbox: true,
       generatedAt: new Date().toISOString(),
@@ -226,7 +238,7 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
     }, persona);
 
     expect(fillResponse?.ok).toBe(true);
-    expect(fillResponse?.summary?.filledCount).toBe(10);
+    expect(fillResponse?.summary?.filledCount).toBe(13);
 
     // Verify DOM fields on the registration page
     const filledEmail = await formPage.locator('#f_email').inputValue();
@@ -236,9 +248,12 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
     expect(await formPage.locator('#f_pwd').inputValue()).toBe('Pug!Test94#Secure');
     expect(await formPage.locator('#f_pwd2').inputValue()).toBe('Pug!Test94#Secure');
     expect(await formPage.locator('#f_company').inputValue()).toBe('Nordlicht GmbH');
+    expect(await formPage.locator('#f_vat').inputValue()).toBe('DE294817365');
     expect(await formPage.locator('#f_street').inputValue()).toBe('Lindenallee 42');
     expect(await formPage.locator('#f_zip').inputValue()).toBe('10115');
     expect(await formPage.locator('#f_city').inputValue()).toBe('Berlin');
+    expect(await formPage.locator('#f_country').inputValue()).toBe('DE');
+    expect(await formPage.locator('#f_iban').inputValue()).toBe('DE89370400440532013000');
     expect(await formPage.locator('#f_terms').isChecked()).toBe(true);
 
     await formPage.screenshot({ path: path.join(screenshotDir, '03-form-filled.png'), fullPage: true });

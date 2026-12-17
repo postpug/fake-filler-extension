@@ -34,7 +34,7 @@ const REGISTRATION_HTML = `<!doctype html>
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
       .full { grid-column: span 2; }
       label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #433b35; }
-      input[type="text"], input[type="email"], input[type="password"] {
+      input[type="text"], input[type="email"], input[type="password"], select {
         width: 100%;
         box-sizing: border-box;
         padding: 9px 11px;
@@ -94,9 +94,13 @@ const REGISTRATION_HTML = `<!doctype html>
             <label for="f_pwd2">Passwort wiederholen</label>
             <input id="f_pwd2" name="password_confirm" type="password" required />
           </div>
-          <div class="full">
+          <div>
             <label for="f_company">Firma</label>
             <input id="f_company" name="firma" type="text" />
+          </div>
+          <div>
+            <label for="f_vat">Umsatzsteuer-ID (USt-IdNr.)</label>
+            <input id="f_vat" name="vat_id" type="text" />
           </div>
           <div class="full">
             <label for="f_street">Straße &amp; Hausnummer</label>
@@ -109,6 +113,20 @@ const REGISTRATION_HTML = `<!doctype html>
           <div>
             <label for="f_city">Stadt</label>
             <input id="f_city" name="stadt" type="text" />
+          </div>
+          <div>
+            <label for="f_country">Land</label>
+            <select id="f_country" name="country">
+              <option value="">Bitte wählen</option>
+              <option value="AT">Österreich</option>
+              <option value="CH">Schweiz</option>
+              <option value="DE">Deutschland</option>
+              <option value="US">United States</option>
+            </select>
+          </div>
+          <div>
+            <label for="f_iban">IBAN (SEPA)</label>
+            <input id="f_iban" name="iban" type="text" />
           </div>
           <div class="full checkbox-row">
             <input id="f_terms" name="agb" type="checkbox" required />

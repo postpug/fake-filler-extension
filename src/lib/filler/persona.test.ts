@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { buildTestEmail, generatePersona, generateStrongPassword, slugifyEmailTag } from './persona';
+import {
+  buildTestEmail,
+  generateCommercialRegister,
+  generateGermanTestIban,
+  generatePersona,
+  generateStrongPassword,
+  generateTaxId,
+  generateVatId,
+  slugifyEmailTag,
+} from './persona';
+
+function verifyIbanMod97(iban: string): boolean {
+  const cleaned = iban.replace(/\s+/g, '').toUpperCase();
+  const rearranged = cleaned.slice(4) + cleaned.slice(0, 4);
+  const numeric = rearranged.replace(/[A-Z]/g, (ch) => String(ch.charCodeAt(0) - 55));
+  let remainder = 0;
+  for (let i = 0; i < numeric.length; i++) {
+    remainder = (remainder * 10 + Number(numeric[i])) % 97;
+  }
+  return remainder === 1;
+}
 
 describe('persona generator', () => {
   it('slugifies German diacritics cleanly for email tags', () => {
@@ -33,7 +53,25 @@ describe('persona generator', () => {
     expect(/[!@#$%^&*]/.test(pwd)).toBe(true);
   });
 
-  it('generates consistent locale-aware personas', () => {
+  it('generates syntactically valid German SEPA test IBANs passing ISO 7064 Mod-97-10', () => {
+    expect(generateGermanTestIban('0532013000')).toBe('DE89370400440532013000');
+    for (let i = 0; i < 10; i++) {
+      const iban = generateGermanTestIban();
+      expect(iban).toMatch(/^DE\d{20}$/);
+      expect(verifyIbanMod97(iban)).toBe(true);
+    }
+  });
+
+  it('generates locale-aware VAT IDs, tax IDs, and commercial register numbers', () => {
+    expect(generateVatId('de-DE')).toMatch(/^DE[1-9]\d{8}$/);
+    expect(generateVatId('en-US')).toMatch(/^US[1-9]\d{8}$/);
+    expect(generateTaxId('de-DE')).toMatch(/^[1-9]\d{2}\/\d{3}\/\d{5}$/);
+    expect(generateTaxId('en-US')).toMatch(/^\d{2}-\d{7}$/);
+    expect(generateCommercialRegister('de-DE')).toMatch(/^HRB \d{5} B$/);
+    expect(generateCommercialRegister('en-US')).toMatch(/^C\d{7}$/);
+  });
+
+  it('generates consistent locale-aware personas including B2B and SEPA fields', () => {
     const persona = generatePersona({
       locale: 'de-DE',
       sandboxEmail: 'qa-9f2a@sandbox.postpug.io',
@@ -42,5 +80,18 @@ describe('persona generator', () => {
     expect(persona.usesPostPugSandbox).toBe(true);
     expect(persona.email).toMatch(/^qa-9f2a\+[a-z-]+-\d{4}@sandbox\.postpug\.io$/);
     expect(persona.country).toBe('Deutschland');
+    expect(persona.countryCode).toBe('DE');
+    expect(persona.vatId).toMatch(/^DE[1-9]\d{8}$/);
+    expect(persona.taxId).toMatch(/^[1-9]\d{2}\/\d{3}\/\d{5}$/);
+    expect(persona.commercialRegister).toMatch(/^HRB \d{5} B$/);
+    expect(persona.iban).toMatch(/^DE\d{20}$/);
+    expect(verifyIbanMod97(persona.iban)).toBe(true);
+    expect(persona.bic).toBe('COBADEFFXXX');
+    expect(persona.accountHolder).toBe(persona.fullName);
+    expect(persona.state).toBeTruthy();
+    expect(persona.stateCode).toBeTruthy();
+    expect(persona.addressLine2).toBeTruthy();
+    expect(persona.jobTitle).toBeTruthy();
+    expect(persona.salutation).toBeTruthy();
   });
 });

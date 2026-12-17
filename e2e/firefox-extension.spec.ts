@@ -63,6 +63,7 @@ test.describe('Firefox MV3 Extension Validation & Gecko Functional E2E', () => {
         type: 'POSTPUG_FILL_FORM',
         fillEmptyOnly: false,
         persona: {
+          salutation: 'Herr',
           firstName: 'Jonas',
           lastName: 'Fischer',
           fullName: 'Jonas Fischer',
@@ -71,14 +72,25 @@ test.describe('Firefox MV3 Extension Validation & Gecko Functional E2E', () => {
           password: 'Pug!Gecko77#Strong',
           phone: '+49 151 771 2345',
           company: 'Alpenwerk AG',
+          jobTitle: 'Technischer Leiter',
+          vatId: 'DE318472951',
+          taxId: '143/318/47295',
+          commercialRegister: 'HRB 77123 B',
           street: 'Gartenweg',
           houseNumber: '12',
           streetAddress: 'Gartenweg 12',
+          addressLine2: '3. OG',
           postalCode: '80331',
           city: 'Muenchen',
+          state: 'Bayern',
+          stateCode: 'BY',
           country: 'Deutschland',
+          countryCode: 'DE',
           birthDate: '1990-08-21',
           website: 'https://fischer.example',
+          iban: 'DE89370400440532013000',
+          bic: 'COBADEFFXXX',
+          accountHolder: 'Jonas Fischer',
           locale: 'de-DE',
           usesPostPugSandbox: true,
           generatedAt: new Date().toISOString(),
@@ -87,8 +99,11 @@ test.describe('Firefox MV3 Extension Validation & Gecko Functional E2E', () => {
     }, fillerBundle);
 
     expect((summary as { ok: boolean; summary: { filledCount: number } }).ok).toBe(true);
-    expect((summary as { summary: { filledCount: number } }).summary.filledCount).toBe(10);
+    expect((summary as { summary: { filledCount: number } }).summary.filledCount).toBe(13);
     expect(await page.locator('#f_email').inputValue()).toBe('qa-e2e+jonas-fischer-7712@sandbox.postpug.io');
+    expect(await page.locator('#f_vat').inputValue()).toBe('DE318472951');
+    expect(await page.locator('#f_country').inputValue()).toBe('DE');
+    expect(await page.locator('#f_iban').inputValue()).toBe('DE89370400440532013000');
     expect(await page.locator('#f_pwd').inputValue()).toBe('Pug!Gecko77#Strong');
     expect(await page.locator('#f_pwd2').inputValue()).toBe('Pug!Gecko77#Strong');
 
