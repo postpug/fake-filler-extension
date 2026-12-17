@@ -55,8 +55,35 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
       ],
     });
 
-    // Mock PostPug Sandbox API so tests verify real network calls deterministically
-    await context.route('https://api.postpug.io/api/inboxes/*/messages*', async (route) => {
+    // Mock PostPug Sandbox API (list, detail, and SSE stream) so tests verify real network calls deterministically
+    await context.route('https://api.postpug.io/api/inboxes/*/messages/*', async (route) => {
+      const apiKey = route.request().headers()['x-api-key'];
+      if (apiKey !== 'ppk_e2e_test_key') {
+        await route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"unauthorized"}' });
+        return;
+      }
+      const msg = capturedEmails[0];
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ...(msg ?? {
+            id: 'msg_e2e_001',
+            inboxId: 'inb_e2e',
+            from: 'no-reply@acme.example',
+            to: ['qa-e2e+lena-weber-4821@sandbox.postpug.io'],
+            subject: 'Bitte bestätige deine Registrierung bei Acme Cloud',
+            receivedAt: new Date().toISOString(),
+          }),
+          spamScore: 0.4,
+          sizeBytes: 14_820,
+          text: 'Hallo Lena, dein Bestätigungscode lautet: 482910. Bestätige dein Konto: https://acme.example/verify?token=tok_e2e_123',
+          html: '<html><body style="font-family:sans-serif;padding:16px"><h2>Willkommen bei Acme Cloud</h2><p>Dein Bestätigungscode: <strong>482910</strong></p><p><a href="https://acme.example/verify?token=tok_e2e_123">Konto jetzt bestätigen</a></p></body></html>',
+        }),
+      });
+    });
+
+    await context.route('https://api.postpug.io/api/inboxes/*/messages?*', async (route) => {
       const apiKey = route.request().headers()['x-api-key'];
       if (apiKey !== 'ppk_e2e_test_key') {
         await route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"unauthorized"}' });
@@ -66,6 +93,14 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ messages: capturedEmails }),
+      });
+    });
+
+    await context.route('https://api.postpug.io/api/v1/inboxes/*/stream', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream',
+        body: 'data: {"event":"connected"}\n\n',
       });
     });
 
@@ -249,7 +284,7 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
 
     await popupPage.screenshot({ path: path.join(screenshotDir, '06-popup-with-email-de.png'), fullPage: true });
 
-    // Verify Options page also reflects persisted German language + Bug Report section
+    // Verify Options page also reflects persisted German language + Bug Report section + Domain Profiles
     await optionsPage.reload();
     await expect(optionsPage.getByText('PostPug Sandbox-Verbindung')).toBeVisible();
     await expect(optionsPage.getByRole('button', { name: 'Einstellungen speichern' })).toBeVisible();
@@ -257,6 +292,27 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
       'href',
       /github\.com\/postpug\/fake-filler-extension\/issues\/new\?template=bug_report\.yml&version=/,
     );
+
+    await optionsPage.locator('#profileHost').fill('staging.acme.example');
+    await optionsPage.locator('#profilePwd').fill('StagingPass!123');
+    await optionsPage.locator('#profilePrefix').fill('stg');
+    await optionsPage.getByRole('button', { name: 'Domain-Profil hinzufügen' }).click();
+    await expect(optionsPage.getByText('staging.acme.example', { exact: true })).toBeVisible();
     await optionsPage.screenshot({ path: path.join(screenshotDir, '07-options-de.png'), fullPage: true });
+
+    // --- Step D: Open Live Inbox Side Panel & verify OTP, Confirmation Link, Health Pills & Sandboxed HTML ---
+    const sidePanelPage = await context.newPage();
+    await sidePanelPage.setViewportSize({ width: 420, height: 780 });
+    await sidePanelPage.goto(`chrome-extension://${extensionId}/sidepanel.html`);
+
+    await expect(sidePanelPage.getByRole('heading', { name: 'PostPug Live Inbox' })).toBeVisible();
+    await expect(sidePanelPage.getByRole('button', { name: '482910' })).toBeVisible();
+    await expect(sidePanelPage.getByRole('link', { name: 'Konto jetzt bestätigen' })).toHaveAttribute(
+      'href',
+      'https://acme.example/verify?token=tok_e2e_123',
+    );
+    await expect(sidePanelPage.getByText('Spam 0.4 · OK')).toBeVisible();
+    await expect(sidePanelPage.locator('iframe[sandbox=""]')).toBeVisible();
+    await sidePanelPage.screenshot({ path: path.join(screenshotDir, '08-sidepanel-live-inbox.png'), fullPage: true });
   });
 });

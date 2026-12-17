@@ -1,23 +1,83 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Bug, CheckCircle2, ExternalLink, Globe, KeyRound, Lightbulb, Save, XCircle } from 'lucide-react';
+import {
+  BookOpen,
+  Bug,
+  CheckCircle2,
+  ExternalLink,
+  Globe,
+  KeyRound,
+  Lightbulb,
+  Plus,
+  Save,
+  Sliders,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import { resolveUiLanguage, t, type UiLanguageSetting } from '../../lib/i18n';
 import {
   DEFAULT_SETTINGS,
   getSettings,
   saveSettings,
+  type CustomFieldRule,
+  type DomainProfile,
   type FillerLocale,
   type PostPugSettings,
 } from '../../lib/platform/storage';
 import { testPostPugConnection } from '../../lib/postpug-api';
 import { getBugReportUrl, getFeatureRequestUrl, getUserManualUrl } from '../../lib/support';
 
+function parseCustomRulesInput(raw: string): CustomFieldRule[] {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const idx = line.indexOf('=');
+      if (idx <= 0) return null;
+      return {
+        pattern: line.slice(0, idx).trim(),
+        value: line.slice(idx + 1).trim(),
+      };
+    })
+    .filter((r): r is CustomFieldRule => r !== null && r.pattern.length > 0);
+}
+
 export default function App() {
   const [form, setForm] = useState<PostPugSettings>(DEFAULT_SETTINGS);
   const [savedBanner, setSavedBanner] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [newHost, setNewHost] = useState('');
+  const [newFixedPwd, setNewFixedPwd] = useState('');
+  const [newTagPrefix, setNewTagPrefix] = useState('');
+  const [newRulesText, setNewRulesText] = useState('');
 
   const lang = resolveUiLanguage(form.uiLanguage);
+
+  const handleAddProfile = async () => {
+    const hostPattern = newHost.trim();
+    if (!hostPattern) return;
+    const profile: DomainProfile = {
+      id: `prof_${Date.now()}`,
+      hostPattern,
+      fixedPassword: newFixedPwd.trim() || undefined,
+      emailTagPrefix: newTagPrefix.trim() || undefined,
+      customFieldRules: parseCustomRulesInput(newRulesText),
+    };
+    const nextProfiles = [...form.domainProfiles, profile];
+    const saved = await saveSettings({ ...form, domainProfiles: nextProfiles });
+    setForm(saved);
+    setNewHost('');
+    setNewFixedPwd('');
+    setNewTagPrefix('');
+    setNewRulesText('');
+  };
+
+  const handleRemoveProfile = async (id: string) => {
+    const nextProfiles = form.domainProfiles.filter((p) => p.id !== id);
+    const saved = await saveSettings({ ...form, domainProfiles: nextProfiles });
+    setForm(saved);
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -229,6 +289,117 @@ export default function App() {
             )}
           </div>
         </form>
+
+        {/* Domain Profiles & Custom Field Rules */}
+        <section className="rounded-2xl bg-pp-surface border border-pp-border p-6 space-y-4 shadow-xs">
+          <div className="flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-pp-accent" />
+            <h2 className="font-semibold text-base">{t(lang, 'domainProfilesTitle')}</h2>
+          </div>
+          <p className="text-xs text-pp-ink-muted leading-relaxed">{t(lang, 'domainProfilesDesc')}</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label htmlFor="profileHost" className="block text-[11px] font-semibold text-pp-ink-secondary mb-1">
+                {t(lang, 'labelHostPattern')}
+              </label>
+              <input
+                id="profileHost"
+                type="text"
+                placeholder="localhost"
+                value={newHost}
+                onChange={(e) => setNewHost(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-xl border border-pp-border bg-pp-bg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+              />
+            </div>
+            <div>
+              <label htmlFor="profilePwd" className="block text-[11px] font-semibold text-pp-ink-secondary mb-1">
+                {t(lang, 'labelFixedPassword')}
+              </label>
+              <input
+                id="profilePwd"
+                type="text"
+                placeholder="StagingPass!123"
+                value={newFixedPwd}
+                onChange={(e) => setNewFixedPwd(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-xl border border-pp-border bg-pp-bg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+              />
+            </div>
+            <div>
+              <label htmlFor="profilePrefix" className="block text-[11px] font-semibold text-pp-ink-secondary mb-1">
+                {t(lang, 'labelTagPrefix')}
+              </label>
+              <input
+                id="profilePrefix"
+                type="text"
+                placeholder="staging"
+                value={newTagPrefix}
+                onChange={(e) => setNewTagPrefix(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-xl border border-pp-border bg-pp-bg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="profileRules" className="block text-[11px] font-semibold text-pp-ink-secondary mb-1">
+              {t(lang, 'labelCustomRules')}
+            </label>
+            <textarea
+              id="profileRules"
+              rows={2}
+              placeholder="promo_code=POSTPUG2026"
+              value={newRulesText}
+              onChange={(e) => setNewRulesText(e.target.value)}
+              className="w-full px-3 py-1.5 rounded-xl border border-pp-border bg-pp-bg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleAddProfile()}
+            disabled={!newHost.trim()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-pp-border bg-pp-surface-2 hover:bg-pp-bg text-xs font-semibold text-pp-ink transition cursor-pointer disabled:opacity-50"
+          >
+            <Plus className="w-3.5 h-3.5 text-pp-accent" />
+            {t(lang, 'addProfile')}
+          </button>
+
+          {form.domainProfiles.length === 0 ? (
+            <p className="text-xs text-pp-ink-muted">{t(lang, 'noProfilesYet')}</p>
+          ) : (
+            <ul className="divide-y divide-pp-border/70 border border-pp-border rounded-xl overflow-hidden">
+              {form.domainProfiles.map((profile) => (
+                <li
+                  key={profile.id}
+                  className="px-3.5 py-2.5 bg-pp-bg/60 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-mono font-semibold text-pp-ink truncate">{profile.hostPattern}</div>
+                    <div className="text-[11px] text-pp-ink-muted truncate">
+                      {[
+                        profile.fixedPassword ? `pwd: ${profile.fixedPassword}` : null,
+                        profile.emailTagPrefix ? `tag: +${profile.emailTagPrefix}-*` : null,
+                        profile.customFieldRules.length > 0
+                          ? `${profile.customFieldRules.length} rule(s)`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || 'Default overrides'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemoveProfile(profile.id)}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-pp-border bg-pp-surface hover:bg-red-50 hover:text-red-700 text-[11px] text-pp-ink-secondary transition cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    {t(lang, 'removeProfile')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         {/* Feedback & Bug Reports */}
         <section className="rounded-2xl bg-pp-surface border border-pp-border p-6 space-y-3 shadow-xs">

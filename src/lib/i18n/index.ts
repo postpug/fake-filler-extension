@@ -129,6 +129,39 @@ const EN_MESSAGES = {
   feedbackSectionTitle: 'Feedback & Bug Reports',
   feedbackSectionDesc:
     'Found a form that did not fill properly or ran into a bug? Open our pre-filled GitHub Bug Report form directly — your extension version is attached automatically.',
+
+  // Phase 2: Live Inbox Side Panel
+  openLiveInbox: 'Live Inbox',
+  sidePanelTitle: 'PostPug Live Inbox',
+  sseLive: 'Live (SSE)',
+  sseConnecting: 'Connecting…',
+  sseOffline: 'Offline',
+  filterAll: 'All emails',
+  filterLastPersona: 'Last persona',
+  detectedOtp: 'Verification Code',
+  copyOtp: 'Copy code',
+  detectedLinks: 'Quick Actions',
+  viewHtml: 'HTML Preview',
+  viewText: 'Plain Text',
+  spamClean: 'Spam {score} · Clean',
+  spamWarning: 'Spam {score} · Caution',
+  spamDanger: 'Spam {score} · High',
+  gmailClipWarning: 'Over 102 KB (Gmail clips)',
+  sizeOk: '{kb} KB',
+  selectMessagePrompt: 'Select an email to inspect OTP codes, confirmation links, and HTML preview.',
+  loadingMessageDetail: 'Loading email…',
+
+  // Phase 2: Domain Profiles & Custom Rules
+  domainProfilesTitle: 'Domain Profiles & Custom Field Rules',
+  domainProfilesDesc:
+    'Define fixed test passwords, email tag prefixes, or custom field overrides per host (e.g. localhost or *.staging.acme.example).',
+  labelHostPattern: 'Host Pattern',
+  labelFixedPassword: 'Fixed Password (optional)',
+  labelTagPrefix: 'Email Tag Prefix (optional)',
+  labelCustomRules: 'Custom Field Rules (one per line: fieldPattern=value)',
+  addProfile: 'Add Domain Profile',
+  removeProfile: 'Remove',
+  noProfilesYet: 'No domain profiles configured yet.',
 } as const;
 
 export type MessageKey = keyof typeof EN_MESSAGES;
@@ -212,6 +245,39 @@ const DE_MESSAGES: Record<MessageKey, string> = {
   feedbackSectionTitle: 'Feedback & Fehler melden',
   feedbackSectionDesc:
     'Ein Formular wurde nicht richtig ausgefüllt oder du hast einen Fehler entdeckt? Öffne direkt unser vorausgefülltes GitHub-Fehlerformular – deine Extension-Version wird automatisch eingetragen.',
+
+  // Phase 2: Live Inbox Side Panel
+  openLiveInbox: 'Live Inbox',
+  sidePanelTitle: 'PostPug Live Inbox',
+  sseLive: 'Live (SSE)',
+  sseConnecting: 'Verbinde…',
+  sseOffline: 'Offline',
+  filterAll: 'Alle E-Mails',
+  filterLastPersona: 'Letzte Persona',
+  detectedOtp: 'Bestätigungscode',
+  copyOtp: 'Code kopieren',
+  detectedLinks: 'Schnellaktionen',
+  viewHtml: 'HTML-Vorschau',
+  viewText: 'Klartext',
+  spamClean: 'Spam {score} · OK',
+  spamWarning: 'Spam {score} · Achtung',
+  spamDanger: 'Spam {score} · Hoch',
+  gmailClipWarning: 'Über 102 KB (Gmail kürzt)',
+  sizeOk: '{kb} KB',
+  selectMessagePrompt: 'Wähle eine E-Mail aus, um OTP-Codes, Bestätigungslinks und HTML-Vorschau anzuzeigen.',
+  loadingMessageDetail: 'Lade E-Mail…',
+
+  // Phase 2: Domain Profiles & Custom Rules
+  domainProfilesTitle: 'Domain-Profile & eigene Feldregeln',
+  domainProfilesDesc:
+    'Lege feste Test-Passwörter, E-Mail-Tag-Präfixe oder eigene Feld-Werte pro Host fest (z. B. localhost oder *.staging.acme.example).',
+  labelHostPattern: 'Host-Muster',
+  labelFixedPassword: 'Festes Passwort (optional)',
+  labelTagPrefix: 'E-Mail-Tag-Präfix (optional)',
+  labelCustomRules: 'Eigene Feldregeln (eine pro Zeile: feldMuster=wert)',
+  addProfile: 'Domain-Profil hinzufügen',
+  removeProfile: 'Entfernen',
+  noProfilesYet: 'Noch keine Domain-Profile angelegt.',
 };
 
 const DICTIONARIES: Record<UiLanguage, Record<MessageKey, string>> = {

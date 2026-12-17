@@ -1,4 +1,5 @@
 import { generatePersona } from '../lib/filler/persona';
+import { applyDomainProfileToPersona, extractHostname, matchDomainProfile } from '../lib/filler/profiles';
 import { resolveUiLanguage, t, type UiLanguage } from '../lib/i18n';
 import {
   getSettings,
@@ -60,13 +61,13 @@ function registerContextMenus(lang: UiLanguage): Promise<void> {
   return menuSyncChain;
 }
 
-async function getActiveTabId(): Promise<number> {
+async function getActiveTab(): Promise<{ id: number; url?: string }> {
   const tabs = await browser.tabs.query({ active: true, currentWindow: true });
-  const tabId = tabs[0]?.id;
-  if (typeof tabId !== 'number') {
+  const tab = tabs[0];
+  if (!tab || typeof tab.id !== 'number') {
     throw new Error('No active browser tab found.');
   }
-  return tabId;
+  return { id: tab.id, url: tab.url };
 }
 
 async function ensureFillerInjected(tabId: number): Promise<void> {
@@ -79,18 +80,28 @@ async function ensureFillerInjected(tabId: number): Promise<void> {
 async function executeFillOnTab(
   tabId: number,
   mode: 'all' | 'email',
+  tabUrl?: string,
 ): Promise<{ persona: GeneratedPersona; filledCount: number }> {
   const settings = await getSettings();
-  const persona = generatePersona({
+  const hostname = extractHostname(tabUrl);
+  const matchedProfile = matchDomainProfile(hostname, settings.domainProfiles);
+
+  const basePersona = generatePersona({
     locale: settings.locale,
     sandboxEmail: settings.sandboxEmail,
   });
+  const persona = applyDomainProfileToPersona(basePersona, matchedProfile);
 
   await ensureFillerInjected(tabId);
 
   const payload: FillerMessage =
     mode === 'all'
-      ? { type: 'POSTPUG_FILL_FORM', persona, fillEmptyOnly: settings.fillEmptyOnly }
+      ? {
+          type: 'POSTPUG_FILL_FORM',
+          persona,
+          fillEmptyOnly: settings.fillEmptyOnly,
+          customFieldRules: matchedProfile?.customFieldRules ?? [],
+        }
       : { type: 'POSTPUG_FILL_EMAIL', email: persona.email };
 
   const response = (await browser.tabs.sendMessage(tabId, payload)) as FillerResponse | undefined;
@@ -128,15 +139,15 @@ export default defineBackground(() => {
     if (typeof tabId !== 'number') return;
 
     if (info.menuItemId === MENU_FILL_FORM) {
-      void executeFillOnTab(tabId, 'all');
+      void executeFillOnTab(tabId, 'all', tab?.url);
     } else if (info.menuItemId === MENU_FILL_EMAIL) {
-      void executeFillOnTab(tabId, 'email');
+      void executeFillOnTab(tabId, 'email', tab?.url);
     }
   });
 
   browser.commands.onCommand.addListener((command) => {
     if (command !== 'fill-form') return;
-    void getActiveTabId().then((tabId) => executeFillOnTab(tabId, 'all'));
+    void getActiveTab().then((tab) => executeFillOnTab(tab.id, 'all', tab.url));
   });
 
   browser.runtime.onMessage.addListener((rawMessage: unknown) => {
@@ -144,8 +155,8 @@ export default defineBackground(() => {
     if (!message || typeof message !== 'object') return;
 
     if (message.type === 'ACTION_FILL_ACTIVE_TAB') {
-      return getActiveTabId()
-        .then((tabId) => executeFillOnTab(tabId, 'all'))
+      return getActiveTab()
+        .then((tab) => executeFillOnTab(tab.id, 'all', tab.url))
         .then(({ persona, filledCount }): BackgroundResponse => ({ ok: true, persona, filledCount }))
         .catch((err): BackgroundResponse => ({
           ok: false,
