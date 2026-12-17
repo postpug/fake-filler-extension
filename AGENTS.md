@@ -1,6 +1,6 @@
-# Agent Instructions — PostPug Browser Extension (`postpug/browser-extension`)
+# Agent Instructions — PostPug Fake Filler (`postpug/fake-filler-extension`)
 
-This public repository hosts the **PostPug Browser Extension** (Chrome Manifest V3 / WebExtensions) — a smart form filler with native **PostPug Sandbox Inbox** integration.
+This public repository hosts **PostPug Fake Filler** (Google Chrome Manifest V3 / WebExtensions, multi-browser ready for Firefox, Edge & Brave) — a smart fake-data form filler with native **PostPug Sandbox Inbox** integration.
 
 ## 1. Architecture & Tech Stack
 

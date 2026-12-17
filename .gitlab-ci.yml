@@ -22,7 +22,7 @@ verify:extension:
       npm test --if-present
       npm run build
   cache:
-    key: npm-browser-extension-$CI_COMMIT_REF_SLUG
+    key: npm-fake-filler-extension-$CI_COMMIT_REF_SLUG
     paths:
       - node_modules/
 
@@ -44,7 +44,7 @@ package:extension:
       npm ci || npm install
       npm run zip
   artifacts:
-    name: "postpug-browser-extension-${CI_COMMIT_REF_SLUG}"
+    name: "postpug-fake-filler-extension-${CI_COMMIT_REF_SLUG}"
     paths:
       - .output/*.zip
     expire_in: 30 days

@@ -1,6 +1,6 @@
-# Concept: PostPug Browser Extension (Smart Form Filler + Live Sandbox Inbox)
+# Concept: PostPug Fake Filler (`postpug/fake-filler-extension`)
 
-> **Core Idea:** A developer & QA form filler (like *Fake Filler*) that generates realistic, consistent test personas, automatically fills unique **PostPug Sandbox** email addresses via plus-addressing, and surfaces incoming confirmation emails, OTP codes, and magic links directly in PostPug and Chrome.
+> **Core Idea:** A developer & QA **Fake Filler** browser extension — built for **Google Chrome** first and multi-browser ready for **Firefox, Edge & Brave** (Manifest V3) — that generates realistic, consistent test personas, automatically fills unique **PostPug Sandbox** email addresses via plus-addressing, and surfaces incoming confirmation emails, OTP codes, and magic links directly in PostPug and the browser.
 
 ---
 
@@ -8,7 +8,7 @@
 
 Classic form fillers generate dummy emails such as `john.doe123@example.com` — any triggered signup confirmation, double opt-in, or password reset email disappears.
 
-The **PostPug Browser Extension** closes the testing loop:
+**PostPug Fake Filler** closes the testing loop:
 
 1. **One Click (or Shortcut):** Fills all fields of a registration or checkout form with a consistent persona (name, street, ZIP, city, phone, company, matching password & confirm-password).
 2. **Automatic PostPug Plus-Addressing:** Uses the connected inbox's dedicated sandbox email address with a unique persona tag:
@@ -91,7 +91,7 @@ sequenceDiagram
 ### Planned Directory Structure
 
 ```text
-browser-extension/
+fake-filler-extension/
 ├── .gitlab-ci.yml
 ├── AGENTS.md
 ├── LICENSE
