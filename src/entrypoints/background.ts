@@ -21,22 +21,43 @@ export type BackgroundResponse =
   | { ok: true; persona: GeneratedPersona; filledCount: number }
   | { ok: false; error: string };
 
-async function registerContextMenus(lang: UiLanguage): Promise<void> {
-  try {
-    await browser.contextMenus.removeAll();
-  } catch {
-    // ignore if none registered yet
-  }
-  browser.contextMenus.create({
-    id: MENU_FILL_FORM,
-    title: t(lang, 'contextFillForm'),
-    contexts: ['page', 'editable'],
-  });
-  browser.contextMenus.create({
-    id: MENU_FILL_EMAIL,
-    title: t(lang, 'contextFillEmail'),
-    contexts: ['editable'],
-  });
+let menuSyncChain: Promise<void> = Promise.resolve();
+
+function registerContextMenus(lang: UiLanguage): Promise<void> {
+  menuSyncChain = menuSyncChain
+    .catch(() => undefined)
+    .then(async () => {
+      try {
+        await browser.contextMenus.removeAll();
+      } catch {
+        // ignore if no menus exist yet
+      }
+
+      const items: Array<{ id: string; title: string; contexts: Array<'page' | 'editable'> }> = [
+        {
+          id: MENU_FILL_FORM,
+          title: t(lang, 'contextFillForm'),
+          contexts: ['page', 'editable'],
+        },
+        {
+          id: MENU_FILL_EMAIL,
+          title: t(lang, 'contextFillEmail'),
+          contexts: ['editable'],
+        },
+      ];
+
+      for (const item of items) {
+        await new Promise<void>((resolve) => {
+          browser.contextMenus.create(item, () => {
+            // Consume lastError if Chrome reports a duplicate during rapid reloads
+            void browser.runtime.lastError;
+            resolve();
+          });
+        });
+      }
+    });
+
+  return menuSyncChain;
 }
 
 async function getActiveTabId(): Promise<number> {
@@ -94,9 +115,12 @@ export default defineBackground(() => {
 
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'local' || !changes[SETTINGS_STORAGE_KEY]) return;
+    const prevSettings = changes[SETTINGS_STORAGE_KEY].oldValue as Partial<PostPugSettings> | undefined;
     const nextSettings = changes[SETTINGS_STORAGE_KEY].newValue as Partial<PostPugSettings> | undefined;
-    const lang = resolveUiLanguage(nextSettings?.uiLanguage);
-    void registerContextMenus(lang);
+    const prevLang = resolveUiLanguage(prevSettings?.uiLanguage);
+    const nextLang = resolveUiLanguage(nextSettings?.uiLanguage);
+    if (prevSettings && prevLang === nextLang) return;
+    void registerContextMenus(nextLang);
   });
 
   browser.contextMenus.onClicked.addListener((info, tab) => {
