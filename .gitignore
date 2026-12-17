@@ -1,11 +1,12 @@
 # Dependencies
 node_modules/
 
-# Build & WXT output
+# Build, WXT & E2E output
 .output/
 .wxt/
 dist/
 build/
+e2e-artifacts/
 *.zip
 *.crx
 *.xpi

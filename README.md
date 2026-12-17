@@ -20,15 +20,15 @@ Traditional fake-filler extensions generate throwaway addresses like `john.doe@e
 npm install
 npm test
 
-# Build for Google Chrome / Brave (default)
-npm run build
+# Build all browsers (Chrome, Edge, Firefox)
+npm run build:all
 
-# Build for Microsoft Edge
-npm run build:edge
-
-# Build for Mozilla Firefox
-npm run build:firefox
+# Run Playwright E2E suite (Chrome, Edge & Firefox) with screenshots & WebM recordings
+npx playwright install chromium firefox
+npm run test:e2e
 ```
+
+Screenshots, WebM screen recordings, and the HTML report are written to `e2e-artifacts/` (and archived automatically by GitLab CI in the `e2e:browsers` job).
 
 Load `.output/chrome-mv3/` via `chrome://extensions` (Developer Mode → *Load unpacked*), `.output/edge-mv3/` in Edge, or `.output/firefox-mv3/manifest.json` via `about:debugging` in Firefox.
 

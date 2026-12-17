@@ -13,6 +13,7 @@ describe('DOM form filler engine', () => {
         <input id="f_email" name="email" type="email" />
         <input id="f_pwd" name="password" type="password" />
         <input id="f_pwd2" name="password_confirm" type="password" />
+        <label for="f_street">Straße &amp; Hausnummer</label>
         <input id="f_street" name="strasse" type="text" />
         <input id="f_zip" name="plz" type="text" />
         <input id="f_city" name="stadt" type="text" />
