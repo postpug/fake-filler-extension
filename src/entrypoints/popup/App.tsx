@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { resolveUiLanguage, t, type UiLanguage } from '../../lib/i18n';
-import { getBugReportUrl } from '../../lib/support';
+import { getBugReportUrl, getUserManualUrl } from '../../lib/support';
 import {
   getLastPersona,
   getSettings,
@@ -372,7 +372,7 @@ export default function App() {
             <Bug className="w-3 h-3" />
             {t(lang, 'reportBug')}
           </a>
-          <a href="https://docs.postpug.io" target="_blank" rel="noreferrer" className="hover:text-pp-ink">
+          <a href={getUserManualUrl()} target="_blank" rel="noreferrer" className="hover:text-pp-ink">
             {t(lang, 'docsLink')}
           </a>
         </div>

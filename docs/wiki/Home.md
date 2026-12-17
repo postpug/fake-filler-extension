@@ -1,0 +1,19 @@
+# Welcome to the PostPug Fake Filler Wiki
+
+**PostPug Fake Filler** is a smart fake-data form filler browser extension for **Google Chrome**, **Brave**, **Microsoft Edge**, and **Mozilla Firefox (MV3)** with native **PostPug Sandbox Inbox** integration.
+
+Instead of throwing test registration emails into the void (`john.doe@example.com`), PostPug Fake Filler automatically generates unique **plus-addressed PostPug Sandbox emails** (`<alias>-<hash>+<persona>@sandbox.postpug.io`) so every verification, double opt-in, or password-reset email lands cleanly in your PostPug Sandbox Inbox.
+
+---
+
+## Documentation Index
+
+- **[User Manual](User-Manual)** — Installation (Chrome, Brave, Edge, Firefox), connecting your free PostPug Sandbox Inbox, keyboard shortcuts, EN/DE language switching, and troubleshooting.
+- **[Developer Notes](Developer-Notes)** — Universal WXT Manifest V3 architecture, unified multi-browser build/zip commands, privacy-first script injection, Playwright E2E testing, and CI/Release workflows.
+
+## Quick Links
+
+- **Latest Downloads:** [GitHub Releases](https://github.com/postpug/fake-filler-extension/releases/latest)
+- **Report a Bug:** [Bug Report Form](https://github.com/postpug/fake-filler-extension/issues/new?template=bug_report.yml)
+- **Request a Feature:** [Feature Request Form](https://github.com/postpug/fake-filler-extension/issues/new?template=feature_request.yml)
+- **PostPug Platform:** [postpug.io](https://postpug.io) · [app.postpug.io](https://app.postpug.io) · [docs.postpug.io](https://docs.postpug.io)

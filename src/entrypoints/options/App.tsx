@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Bug, CheckCircle2, ExternalLink, Globe, KeyRound, Lightbulb, Save, XCircle } from 'lucide-react';
+import { BookOpen, Bug, CheckCircle2, ExternalLink, Globe, KeyRound, Lightbulb, Save, XCircle } from 'lucide-react';
 import { resolveUiLanguage, t, type UiLanguageSetting } from '../../lib/i18n';
 import {
   DEFAULT_SETTINGS,
@@ -9,7 +9,7 @@ import {
   type PostPugSettings,
 } from '../../lib/platform/storage';
 import { testPostPugConnection } from '../../lib/postpug-api';
-import { getBugReportUrl, getFeatureRequestUrl } from '../../lib/support';
+import { getBugReportUrl, getFeatureRequestUrl, getUserManualUrl } from '../../lib/support';
 
 export default function App() {
   const [form, setForm] = useState<PostPugSettings>(DEFAULT_SETTINGS);
@@ -258,6 +258,16 @@ export default function App() {
             >
               <Lightbulb className="w-3.5 h-3.5 text-pp-accent" />
               {t(lang, 'requestFeature')}
+              <ExternalLink className="w-3 h-3 text-pp-ink-muted" />
+            </a>
+            <a
+              href={getUserManualUrl()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pp-surface hover:bg-pp-surface-2 border border-pp-border text-xs font-medium text-pp-ink-secondary transition"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-pp-accent" />
+              {t(lang, 'userManual')}
               <ExternalLink className="w-3 h-3 text-pp-ink-muted" />
             </a>
           </div>
