@@ -30,6 +30,10 @@ Align popup, side panel, and options UI with `postpug.io`:
 - **Ink:** `#1C1714`, **Secondary:** `#433B35`, **Muted:** `#6C6158`
 - **Accent (Caramel/Amber):** `#B8732A`, hover `#9A5D1F`, soft `#FBF1E4`
 
+### Git Workflow — Pull Requests Only (Mandatory)
+- **Never push directly to `main`.**
+- For **every session and every change**, create a dedicated feature/fix branch (e.g. `feat/...`, `fix/...`, `docs/...`), commit your changes there, push the branch, and open a **Pull Request** targeting `main`.
+
 ### CI/CD — GitLab CI Only
 - Use **GitLab CI (`.gitlab-ci.yml`)** exclusively. Never create GitHub Actions workflows (`.github/workflows/`).
 - Follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) for extension releases.
