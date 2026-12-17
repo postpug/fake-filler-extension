@@ -94,6 +94,19 @@ See [`docs/CONCEPT.md`](docs/CONCEPT.md) for the full architecture and roadmap.
 
 ---
 
+## Contributing
+
+**PostPug Fake Filler** is open source and community contributions are very welcome! Whether you want to fix a bug, add smarter form-field heuristics or new locales, build a feature, or add support for an additional browser:
+
+1. **Fork** this repository on GitHub and create a feature or fix branch (`feat/...`, `fix/...`, `docs/...`).
+2. **Make your changes** following our privacy-first & cross-browser guidelines (minimal MV3 permissions, `browser.*` APIs, EN & DE UI strings in `src/lib/i18n/index.ts`).
+3. **Verify locally** with `npm run compile`, `npm test`, and `npm run build` (plus `npm run test:e2e` for UI or form-filler changes).
+4. **Open a Pull Request** targeting `main` — maintainers will review your changes and merge once everything looks good.
+
+Read the full guidelines and requirements in **[CONTRIBUTING.md](CONTRIBUTING.md)** (and check the [Developer Notes](https://github.com/postpug/fake-filler-extension/wiki/Developer-Notes) in the Wiki).
+
+---
+
 ## Links
 
 - Extension Wiki (User Manual & Developer Notes): [GitHub Wiki](https://github.com/postpug/fake-filler-extension/wiki)
