@@ -8,12 +8,17 @@ export default defineConfig({
     plugins: [tailwindcss() as unknown as never],
   }),
   manifest: ({ browser }) => {
+    const permissions = ['activeTab', 'scripting', 'storage', 'contextMenus', 'notifications'];
+    if (browser !== 'firefox') {
+      permissions.push('sidePanel');
+    }
+
     const baseManifest: Record<string, unknown> = {
       name: 'PostPug Fake Filler',
       short_name: 'PostPug Filler',
       description:
         'Fill test forms with realistic personas and receive triggered emails directly in your PostPug Sandbox Inbox.',
-      permissions: ['activeTab', 'scripting', 'storage', 'contextMenus', 'notifications'],
+      permissions,
       host_permissions: ['https://api.postpug.io/*'],
       commands: {
         'fill-form': {
@@ -34,6 +39,14 @@ export default defineConfig({
     };
 
     if (browser === 'firefox') {
+      baseManifest.sidebar_action = {
+        default_panel: 'sidepanel.html',
+        default_title: 'PostPug Live Inbox',
+        default_icon: {
+          16: 'icon/16.png',
+          32: 'icon/32.png',
+        },
+      };
       baseManifest.browser_specific_settings = {
         gecko: {
           id: 'fake-filler@postpug.io',
@@ -42,6 +55,10 @@ export default defineConfig({
             required: ['none'],
           },
         },
+      };
+    } else {
+      baseManifest.side_panel = {
+        default_path: 'sidepanel.html',
       };
     }
 

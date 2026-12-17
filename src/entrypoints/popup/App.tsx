@@ -8,11 +8,13 @@ import {
   EyeOff,
   Inbox,
   Mail,
+  PanelRight,
   RefreshCw,
   Settings,
   Sparkles,
 } from 'lucide-react';
 import { resolveUiLanguage, t, type UiLanguage } from '../../lib/i18n';
+import { openLiveInboxPanel } from '../../lib/platform/panel';
 import { getBugReportUrl, getUserManualUrl } from '../../lib/support';
 import {
   getLastPersona,
@@ -288,6 +290,15 @@ export default function App() {
             <span className="text-xs font-semibold">{t(lang, 'sandboxInboxTitle')}</span>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void openLiveInboxPanel()}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-pp-accent-soft hover:bg-pp-surface-2 text-[11px] font-semibold text-pp-accent transition cursor-pointer"
+              title={t(lang, 'openLiveInbox')}
+            >
+              <PanelRight className="w-3 h-3" />
+              {t(lang, 'openLiveInbox')}
+            </button>
             {connected && settings && (
               <button
                 type="button"

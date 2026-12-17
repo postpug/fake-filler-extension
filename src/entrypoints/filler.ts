@@ -1,8 +1,13 @@
 import { fillDocumentForms, fillEmailOnly, type FillSummary } from '../lib/filler/dom-filler';
-import type { GeneratedPersona } from '../lib/platform/storage';
+import type { CustomFieldRule, GeneratedPersona } from '../lib/platform/storage';
 
 export type FillerMessage =
-  | { type: 'POSTPUG_FILL_FORM'; persona: GeneratedPersona; fillEmptyOnly: boolean }
+  | {
+      type: 'POSTPUG_FILL_FORM';
+      persona: GeneratedPersona;
+      fillEmptyOnly: boolean;
+      customFieldRules?: CustomFieldRule[];
+    }
   | { type: 'POSTPUG_FILL_EMAIL'; email: string };
 
 export type FillerResponse =
@@ -27,6 +32,7 @@ export default defineUnlistedScript(() => {
     if (message.type === 'POSTPUG_FILL_FORM') {
       const summary = fillDocumentForms(document, message.persona, {
         fillEmptyOnly: message.fillEmptyOnly,
+        customFieldRules: message.customFieldRules,
       });
       return Promise.resolve({ ok: true, summary } satisfies FillerResponse);
     }

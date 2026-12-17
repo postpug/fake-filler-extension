@@ -12,6 +12,24 @@ export interface PostPugMessageSummary {
   receivedAt: string;
 }
 
+export interface PostPugMessageDetail extends PostPugMessageSummary {
+  html?: string;
+  text?: string;
+  raw?: string;
+}
+
+export interface PostPugStreamEvent {
+  event: string;
+  inboxId?: string;
+  email?: {
+    id: string;
+    subject?: string;
+    from?: string;
+    to?: string[];
+    receivedAt?: string;
+  };
+}
+
 interface MessagesResponse {
   messages: PostPugMessageSummary[];
 }
@@ -59,6 +77,32 @@ export async function fetchRecentMessages(
   return Array.isArray(data.messages) ? data.messages : [];
 }
 
+export async function fetchMessageDetail(
+  settings: PostPugSettings,
+  messageId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<PostPugMessageDetail> {
+  if (!isPostPugConfigured(settings)) {
+    throw new Error('PostPug Inbox API Key and Inbox ID are required.');
+  }
+
+  const url = `${settings.apiBaseUrl}/api/inboxes/${encodeURIComponent(settings.inboxId)}/messages/${encodeURIComponent(messageId)}`;
+  const response = await fetchImpl(url, {
+    method: 'GET',
+    headers: {
+      'X-API-Key': settings.apiKey,
+      Accept: 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`PostPug API error (${response.status})`);
+  }
+
+  const data = (await response.json()) as PostPugMessageDetail | { message: PostPugMessageDetail };
+  return 'message' in data ? data.message : data;
+}
+
 export async function testPostPugConnection(
   settings: PostPugSettings,
   fetchImpl: typeof fetch = fetch,
@@ -72,4 +116,78 @@ export async function testPostPugConnection(
       error: err instanceof Error ? err.message : 'Connection failed',
     };
   }
+}
+
+/**
+ * Subscribes to PostPug's real-time SSE endpoint (`GET /api/v1/inboxes/{inboxId}/stream`)
+ * using `fetch()` streaming so `X-API-Key` can be sent securely in request headers.
+ * Returns a cleanup function that aborts the connection.
+ */
+export function subscribeInboxStream(
+  settings: PostPugSettings,
+  handlers: {
+    onOpen?: () => void;
+    onEvent: (event: PostPugStreamEvent) => void;
+    onError?: (err: Error) => void;
+  },
+  fetchImpl: typeof fetch = fetch,
+): () => void {
+  const controller = new AbortController();
+
+  const run = async () => {
+    if (!isPostPugConfigured(settings)) return;
+
+    const url = `${settings.apiBaseUrl}/api/v1/inboxes/${encodeURIComponent(settings.inboxId)}/stream`;
+    try {
+      const response = await fetchImpl(url, {
+        method: 'GET',
+        headers: {
+          'X-API-Key': settings.apiKey,
+          Accept: 'text/event-stream',
+        },
+        signal: controller.signal,
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error(`SSE stream error (${response.status})`);
+      }
+
+      handlers.onOpen?.();
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (!controller.signal.aborted) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop() ?? '';
+
+        for (const frame of frames) {
+          const dataLines = frame
+            .split(/\r?\n/)
+            .filter((line) => line.startsWith('data:'))
+            .map((line) => line.slice(5).trim());
+
+          if (dataLines.length === 0) continue;
+          const payload = dataLines.join('\n');
+          try {
+            const parsed = JSON.parse(payload) as PostPugStreamEvent;
+            handlers.onEvent(parsed);
+          } catch {
+            // Ignore heartbeat or non-JSON keep-alive frames
+          }
+        }
+      }
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      handlers.onError?.(err instanceof Error ? err : new Error('SSE stream disconnected'));
+    }
+  };
+
+  void run();
+  return () => controller.abort();
 }

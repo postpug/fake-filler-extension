@@ -105,10 +105,10 @@ See **[Concept & Architecture](https://github.com/postpug/fake-filler-extension/
 - [x] Playwright multi-browser E2E suite (Chrome, Edge, Firefox + Mozilla `addons-linter`) & automated GitHub Releases
 
 ### Phase 2 — Live Inbox & Power-User Features
-- [ ] Chrome Side Panel & Firefox Sidebar with live SSE stream (`email.received`)
-- [ ] Auto-extract OTP codes (1-click copy) and confirmation links (1-click open)
-- [ ] Custom field rules & per-domain profiles (e.g. fixed test passwords per staging host)
-- [ ] Sandboxed HTML email preview + Spam/HTML compatibility summary
+- [x] Chrome Side Panel & Firefox Sidebar with live SSE stream (`email.received`)
+- [x] Auto-extract OTP codes (1-click copy) and confirmation links (1-click open)
+- [x] Custom field rules & per-domain profiles (e.g. fixed test passwords per staging host)
+- [x] Sandboxed HTML email preview + Spam/HTML compatibility summary
 
 ### Phase 3 — Growth, OAuth & Browser Store Launch
 - [ ] PostPug Account OAuth login for workspace & inbox switching

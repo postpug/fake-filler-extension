@@ -6,6 +6,19 @@ import {
 
 export type FillerLocale = 'de-DE' | 'en-US';
 
+export interface CustomFieldRule {
+  pattern: string;
+  value: string;
+}
+
+export interface DomainProfile {
+  id: string;
+  hostPattern: string;
+  fixedPassword?: string;
+  emailTagPrefix?: string;
+  customFieldRules: CustomFieldRule[];
+}
+
 export interface PostPugSettings {
   apiKey: string;
   inboxId: string;
@@ -14,6 +27,7 @@ export interface PostPugSettings {
   uiLanguage: UiLanguageSetting;
   locale: FillerLocale;
   fillEmptyOnly: boolean;
+  domainProfiles: DomainProfile[];
 }
 
 export interface GeneratedPersona {
@@ -35,6 +49,7 @@ export interface GeneratedPersona {
   website: string;
   locale: FillerLocale;
   usesPostPugSandbox: boolean;
+  matchedProfileHost?: string;
   generatedAt: string;
 }
 
@@ -46,6 +61,7 @@ export const DEFAULT_SETTINGS: PostPugSettings = {
   uiLanguage: 'auto',
   locale: 'en-US',
   fillEmptyOnly: false,
+  domainProfiles: [],
 };
 
 export const SETTINGS_STORAGE_KEY = 'postpug_settings';
@@ -65,6 +81,7 @@ export async function getSettings(): Promise<PostPugSettings> {
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
+    domainProfiles: Array.isArray(stored.domainProfiles) ? stored.domainProfiles : [],
   };
 }
 
@@ -83,6 +100,7 @@ export async function initializeSettingsOnInstall(): Promise<PostPugSettings> {
     uiLanguage: detected,
     locale: defaultFillerLocaleForLanguage(detected),
     ...existing,
+    domainProfiles: Array.isArray(existing?.domainProfiles) ? existing.domainProfiles : [],
   };
   await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: next });
   return next;
@@ -99,6 +117,9 @@ export async function saveSettings(partial: Partial<PostPugSettings>): Promise<P
     apiBaseUrl:
       (partial.apiBaseUrl ?? current.apiBaseUrl).trim().replace(/\/+$/, '') ||
       DEFAULT_SETTINGS.apiBaseUrl,
+    domainProfiles: Array.isArray(partial.domainProfiles)
+      ? partial.domainProfiles
+      : current.domainProfiles,
   };
   await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: next });
   return next;

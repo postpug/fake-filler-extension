@@ -1,4 +1,4 @@
-import type { GeneratedPersona } from '../platform/storage';
+import type { CustomFieldRule, GeneratedPersona } from '../platform/storage';
 
 export type FieldKind =
   | 'email'
@@ -21,6 +21,7 @@ export type FieldKind =
 
 export interface FillOptions {
   fillEmptyOnly?: boolean;
+  customFieldRules?: CustomFieldRule[];
 }
 
 export interface FillSummary {
@@ -178,12 +179,36 @@ function valueForKind(kind: FieldKind, persona: GeneratedPersona, hasSeparateHou
   }
 }
 
+function matchCustomRuleValue(
+  el: HTMLInputElement | HTMLTextAreaElement,
+  doc: Document,
+  rules: CustomFieldRule[],
+): string | null {
+  if (!rules.length) return null;
+  const signal = buildFieldSignal(el, doc);
+  for (const rule of rules) {
+    const pattern = rule.pattern.trim();
+    if (!pattern) continue;
+    try {
+      if (new RegExp(pattern, 'i').test(signal)) {
+        return rule.value;
+      }
+    } catch {
+      if (signal.includes(pattern.toLowerCase())) {
+        return rule.value;
+      }
+    }
+  }
+  return null;
+}
+
 export function fillDocumentForms(
   doc: Document,
   persona: GeneratedPersona,
   options: FillOptions = {},
 ): FillSummary {
   const fillEmptyOnly = Boolean(options.fillEmptyOnly);
+  const customFieldRules = options.customFieldRules ?? [];
   const inputs = Array.from(doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).filter(
     isFillableElement,
   );
@@ -226,7 +251,8 @@ export function fillDocumentForms(
       continue;
     }
 
-    const nextValue = valueForKind(kind, persona, hasSeparateHouseNumber);
+    const customValue = matchCustomRuleValue(el, doc, customFieldRules);
+    const nextValue = customValue !== null ? customValue : valueForKind(kind, persona, hasSeparateHouseNumber);
     if (nextValue === null) continue;
 
     setNativeValue(el, nextValue);
