@@ -34,9 +34,9 @@ Align popup, side panel, and options UI with `postpug.io`:
 - **Never push directly to `main`.**
 - For **every session and every change**, create a dedicated feature/fix branch (e.g. `feat/...`, `fix/...`, `docs/...`), commit your changes there, push the branch, and open a **Pull Request** targeting `main`.
 
-### CI/CD — GitLab CI Only
-- Use **GitLab CI (`.gitlab-ci.yml`)** exclusively. Never create GitHub Actions workflows (`.github/workflows/`).
-- Follow Semantic Versioning (`vMAJOR.MINOR.PATCH`) for extension releases.
+### CI/CD & Release Policy
+- **Primary CI/CD — GitLab CI (`.gitlab-ci.yml`):** Handles typecheck, unit tests, Playwright multi-browser E2E testing (with screenshots & WebM recordings), and future browser store publishing (Chrome Web Store, Edge Add-ons, Firefox AMO).
+- **GitHub Release Assets (`.github/workflows/release.yml`):** Strictly scoped to building and attaching Chrome, Edge, and Firefox `.zip` packages + `SHA256SUMS.txt` and auto-generated changelogs to GitHub Releases on SemVer tags (`vMAJOR.MINOR.PATCH`). Do not move E2E tests or store publishing to GitHub Actions.
 
 ## 3. Verification & Visual E2E Previews
 

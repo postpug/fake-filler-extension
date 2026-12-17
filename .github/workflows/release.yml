@@ -1,0 +1,99 @@
+name: Release Browser Extensions
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'SemVer release tag (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Attach Chrome, Edge & Firefox Releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Resolve release version
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync package.json version to release tag
+        run: npm version "${{ steps.meta.outputs.version }}" --no-git-tag-version --allow-same-version
+
+      - name: Typecheck & Unit Tests
+        run: |
+          npm run compile
+          npm test
+
+      - name: Build & Zip Chrome, Edge, and Firefox MV3 packages
+        run: |
+          npm run zip
+          npm run zip:edge
+          npm run zip:firefox
+
+      - name: Prepare release assets & checksums
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p release-assets
+          cp .output/*-chrome.zip "release-assets/postpug-fake-filler-${TAG}-chrome.zip"
+          cp .output/*-edge.zip "release-assets/postpug-fake-filler-${TAG}-edge.zip"
+          cp .output/*-firefox.zip "release-assets/postpug-fake-filler-${TAG}-firefox.zip"
+          (
+            cd release-assets
+            sha256sum *.zip > SHA256SUMS.txt
+          )
+          ls -lh release-assets
+
+      - name: Create or update GitHub Release with browser assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          cat <<EOF > release-notes-header.md
+          ## Downloads (${TAG})
+
+          | Browser | Package | Manual Installation |
+          | --- | --- | --- |
+          | **Google Chrome / Brave / Arc** | \`postpug-fake-filler-${TAG}-chrome.zip\` | Unzip → open \`chrome://extensions\` → enable *Developer mode* → *Load unpacked* |
+          | **Microsoft Edge** | \`postpug-fake-filler-${TAG}-edge.zip\` | Unzip → open \`edge://extensions\` → enable *Developer mode* → *Load unpacked* |
+          | **Mozilla Firefox (MV3)** | \`postpug-fake-filler-${TAG}-firefox.zip\` | Unzip → open \`about:debugging#/runtime/this-firefox\` → *Load Temporary Add-on* → select \`manifest.json\` |
+
+          Verify integrity using \`SHA256SUMS.txt\`.
+
+          ---
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --clobber
+          else
+            gh release create "${TAG}" release-assets/* \
+              --title "PostPug Fake Filler ${TAG}" \
+              --notes-file release-notes-header.md \
+              --generate-notes
+          fi
