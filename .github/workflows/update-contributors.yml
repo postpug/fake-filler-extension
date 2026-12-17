@@ -28,13 +28,36 @@ jobs:
 
           const raw = execFileSync(
             'gh',
-            ['api', '--paginate', `repos/${process.env.REPO}/contributors?anon=false`],
+            ['api', '--paginate', '--slurp', `repos/${process.env.REPO}/contributors?anon=false`],
             { encoding: 'utf8' },
           );
 
-          const contributors = JSON.parse(raw).filter(
-            (u) => u && u.type === 'User' && !String(u.login).endsWith('[bot]'),
-          );
+          const EXCLUDED_LOGINS = new Set([
+            'web-flow',
+            'github-actions',
+            'dependabot',
+            'dependabot-preview',
+            'renovate',
+            'allcontributors',
+            'imgbot',
+            'codecov-commenter',
+            'codecov-io',
+            'pre-commit-ci',
+            'mergify',
+            'release-please',
+            'copilot',
+            'ghost',
+          ]);
+
+          const isBotOrAutomated = (u) => {
+            if (!u || u.type !== 'User' || !u.login) return true;
+            const login = String(u.login).toLowerCase();
+            if (EXCLUDED_LOGINS.has(login)) return true;
+            if (/(?:\[bot\]|[-_]bot)$/.test(login)) return true;
+            return false;
+          };
+
+          const contributors = JSON.parse(raw).flat().filter((u) => !isBotOrAutomated(u));
 
           const perRow = 6;
           const rows = [];
