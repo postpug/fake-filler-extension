@@ -94,7 +94,7 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
     await optionsPage.getByLabel('Dedicated Sandbox Email Address').fill('qa-e2e@sandbox.postpug.io');
     await optionsPage.getByLabel('Inbox ID').fill('inb_e2e');
     await optionsPage.getByLabel(/Inbox API Key/).fill('ppk_e2e_test_key');
-    await optionsPage.getByLabel('Persona Locale').selectOption('de-DE');
+    await optionsPage.getByLabel('Persona Data Locale').selectOption('de-DE');
 
     await optionsPage.getByRole('button', { name: 'Test Connection' }).click();
     await expect(optionsPage.getByText('Connected to PostPug Sandbox API successfully!')).toBeVisible();
@@ -223,15 +223,31 @@ test.describe('Chromium Extension E2E (Install, Options, Form Fill & PostPug San
 
     await formPage.screenshot({ path: path.join(screenshotDir, '04-form-submitted.png'), fullPage: true });
 
-    // --- Step C: Open Extension Popup & verify Persona + Captured PostPug Email ---
+    // --- Step C: Open Extension Popup & verify English default + captured email + DE language switch ---
     const popupPage = await context.newPage();
     await popupPage.setViewportSize({ width: 400, height: 640 });
     await popupPage.goto(`chrome-extension://${extensionId}/popup.html`);
 
+    // Default browser language is English -> English UI should be active
     await expect(popupPage.getByText('Sandbox connected')).toBeVisible();
+    await expect(popupPage.getByRole('button', { name: 'Fill Form' })).toBeVisible();
     await expect(popupPage.getByText('qa-e2e+lena-weber-4821@sandbox.postpug.io').first()).toBeVisible();
     await expect(popupPage.getByText('Bitte bestätige deine Registrierung bei Acme Cloud')).toBeVisible();
 
-    await popupPage.screenshot({ path: path.join(screenshotDir, '05-popup-with-email.png'), fullPage: true });
+    await popupPage.screenshot({ path: path.join(screenshotDir, '05-popup-with-email-en.png'), fullPage: true });
+
+    // Switch language to German inside Popup and verify instant update + persistence
+    await popupPage.getByRole('button', { name: 'DE', exact: true }).click();
+    await expect(popupPage.getByText('Sandbox verbunden')).toBeVisible();
+    await expect(popupPage.getByRole('button', { name: 'Formular füllen' })).toBeVisible();
+    await expect(popupPage.getByRole('button', { name: 'Neue E-Mail' })).toBeVisible();
+
+    await popupPage.screenshot({ path: path.join(screenshotDir, '06-popup-with-email-de.png'), fullPage: true });
+
+    // Verify Options page also reflects persisted German language
+    await optionsPage.reload();
+    await expect(optionsPage.getByText('PostPug Sandbox-Verbindung')).toBeVisible();
+    await expect(optionsPage.getByRole('button', { name: 'Einstellungen speichern' })).toBeVisible();
+    await optionsPage.screenshot({ path: path.join(screenshotDir, '07-options-de.png'), fullPage: true });
   });
 });

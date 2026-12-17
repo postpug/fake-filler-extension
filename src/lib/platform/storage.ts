@@ -1,3 +1,9 @@
+import {
+  defaultFillerLocaleForLanguage,
+  detectBrowserLanguage,
+  type UiLanguageSetting,
+} from '../i18n';
+
 export type FillerLocale = 'de-DE' | 'en-US';
 
 export interface PostPugSettings {
@@ -5,6 +11,7 @@ export interface PostPugSettings {
   inboxId: string;
   sandboxEmail: string;
   apiBaseUrl: string;
+  uiLanguage: UiLanguageSetting;
   locale: FillerLocale;
   fillEmptyOnly: boolean;
 }
@@ -36,20 +43,49 @@ export const DEFAULT_SETTINGS: PostPugSettings = {
   inboxId: '',
   sandboxEmail: '',
   apiBaseUrl: 'https://api.postpug.io',
-  locale: 'de-DE',
+  uiLanguage: 'auto',
+  locale: 'en-US',
   fillEmptyOnly: false,
 };
 
-const SETTINGS_KEY = 'postpug_settings';
+export const SETTINGS_STORAGE_KEY = 'postpug_settings';
 const LAST_PERSONA_KEY = 'postpug_last_persona';
 
 export async function getSettings(): Promise<PostPugSettings> {
-  const result = await browser.storage.local.get(SETTINGS_KEY);
-  const stored = result[SETTINGS_KEY] as Partial<PostPugSettings> | undefined;
+  const result = await browser.storage.local.get(SETTINGS_STORAGE_KEY);
+  const stored = result[SETTINGS_STORAGE_KEY] as Partial<PostPugSettings> | undefined;
+  if (!stored) {
+    const detected = detectBrowserLanguage();
+    return {
+      ...DEFAULT_SETTINGS,
+      uiLanguage: 'auto',
+      locale: defaultFillerLocaleForLanguage(detected),
+    };
+  }
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
   };
+}
+
+/**
+ * Called on extension installation to initialize settings using the browser's
+ * UI language (German when `de*`, otherwise English fallback) without
+ * overwriting any settings the user already configured.
+ */
+export async function initializeSettingsOnInstall(): Promise<PostPugSettings> {
+  const result = await browser.storage.local.get(SETTINGS_STORAGE_KEY);
+  const existing = result[SETTINGS_STORAGE_KEY] as Partial<PostPugSettings> | undefined;
+  const detected = detectBrowserLanguage();
+
+  const next: PostPugSettings = {
+    ...DEFAULT_SETTINGS,
+    uiLanguage: detected,
+    locale: defaultFillerLocaleForLanguage(detected),
+    ...existing,
+  };
+  await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: next });
+  return next;
 }
 
 export async function saveSettings(partial: Partial<PostPugSettings>): Promise<PostPugSettings> {
@@ -60,9 +96,11 @@ export async function saveSettings(partial: Partial<PostPugSettings>): Promise<P
     apiKey: (partial.apiKey ?? current.apiKey).trim(),
     inboxId: (partial.inboxId ?? current.inboxId).trim(),
     sandboxEmail: (partial.sandboxEmail ?? current.sandboxEmail).trim(),
-    apiBaseUrl: (partial.apiBaseUrl ?? current.apiBaseUrl).trim().replace(/\/+$/, '') || DEFAULT_SETTINGS.apiBaseUrl,
+    apiBaseUrl:
+      (partial.apiBaseUrl ?? current.apiBaseUrl).trim().replace(/\/+$/, '') ||
+      DEFAULT_SETTINGS.apiBaseUrl,
   };
-  await browser.storage.local.set({ [SETTINGS_KEY]: next });
+  await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: next });
   return next;
 }
 

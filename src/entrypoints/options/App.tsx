@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, KeyRound, Save, XCircle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Globe, KeyRound, Save, XCircle } from 'lucide-react';
+import { resolveUiLanguage, t, type UiLanguageSetting } from '../../lib/i18n';
 import {
   DEFAULT_SETTINGS,
   getSettings,
@@ -14,6 +15,12 @@ export default function App() {
   const [savedBanner, setSavedBanner] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const lang = resolveUiLanguage(form.uiLanguage);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     void getSettings().then(setForm);
@@ -34,10 +41,11 @@ export default function App() {
     setForm(saved);
     const res = await testPostPugConnection(saved);
     setTesting(false);
+    const activeLang = resolveUiLanguage(saved.uiLanguage);
     if (res.ok) {
       setTestResult({
         ok: true,
-        text: 'Connected to PostPug Sandbox API successfully!',
+        text: t(activeLang, 'connectionSuccess'),
       });
     } else {
       setTestResult({
@@ -54,17 +62,15 @@ export default function App() {
           <div className="flex items-center gap-3">
             <img src="/icon/48.png" alt="PostPug" className="w-10 h-10 rounded-xl shadow-sm" />
             <div>
-              <h1 className="text-xl font-bold tracking-tight">PostPug Fake Filler</h1>
-              <p className="text-sm text-pp-ink-muted">
-                Connect your PostPug Sandbox Inbox &amp; configure form filling defaults.
-              </p>
+              <h1 className="text-xl font-bold tracking-tight">{t(lang, 'appName')}</h1>
+              <p className="text-sm text-pp-ink-muted">{t(lang, 'optionsSubtitle')}</p>
             </div>
           </div>
           <a
             href="https://app.postpug.io"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-pp-accent hover:text-pp-accent-hover"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-pp-accent hover:text-pp-accent-hover shrink-0"
           >
             app.postpug.io
             <ExternalLink className="w-4 h-4" />
@@ -76,20 +82,20 @@ export default function App() {
           <section className="rounded-2xl bg-pp-surface border border-pp-border p-6 space-y-4 shadow-xs">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-pp-accent" />
-              <h2 className="font-semibold text-base">PostPug Sandbox Connection</h2>
+              <h2 className="font-semibold text-base">{t(lang, 'sandboxSectionTitle')}</h2>
             </div>
             <p className="text-xs text-pp-ink-muted">
-              Copy these values from any Sandbox Inbox in{' '}
+              {t(lang, 'sandboxSectionHelpPrefix')}{' '}
               <a href="https://app.postpug.io" target="_blank" rel="noreferrer" className="underline text-pp-accent">
                 app.postpug.io
               </a>
-              . Stored locally in your browser only.
+              {t(lang, 'sandboxSectionHelpSuffix')}
             </p>
 
             <div className="space-y-3">
               <div>
                 <label htmlFor="sandboxEmail" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                  Dedicated Sandbox Email Address
+                  {t(lang, 'labelSandboxEmail')}
                 </label>
                 <input
                   id="sandboxEmail"
@@ -100,13 +106,14 @@ export default function App() {
                   className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
                 />
                 <p className="mt-1 text-[11px] text-pp-ink-muted">
-                  Each form fill appends a unique plus-tag (e.g. <code>+lena-weber-4821</code>) automatically.
+                  {t(lang, 'helpSandboxEmailPrefix')} <code>+lena-weber-4821</code>
+                  {t(lang, 'helpSandboxEmailSuffix')}
                 </p>
               </div>
 
               <div>
                 <label htmlFor="inboxId" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                  Inbox ID
+                  {t(lang, 'labelInboxId')}
                 </label>
                 <input
                   id="inboxId"
@@ -120,7 +127,7 @@ export default function App() {
 
               <div>
                 <label htmlFor="apiKey" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                  Inbox API Key (<code>ppk_...</code>)
+                  {t(lang, 'labelApiKey')} (<code>ppk_...</code>)
                 </label>
                 <input
                   id="apiKey"
@@ -140,7 +147,7 @@ export default function App() {
                 disabled={testing || !form.apiKey || !form.inboxId}
                 className="px-3.5 py-2 rounded-xl border border-pp-border bg-pp-surface-2 hover:bg-pp-bg text-xs font-semibold text-pp-ink transition cursor-pointer disabled:opacity-50"
               >
-                {testing ? 'Testing…' : 'Test Connection'}
+                {testing ? t(lang, 'testingConnection') : t(lang, 'testConnection')}
               </button>
 
               {testResult && (
@@ -156,23 +163,44 @@ export default function App() {
             </div>
           </section>
 
-          {/* Form Filler Preferences */}
+          {/* Language & Form Filler Preferences */}
           <section className="rounded-2xl bg-pp-surface border border-pp-border p-6 space-y-4 shadow-xs">
-            <h2 className="font-semibold text-base">Form Filler Preferences</h2>
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4 text-pp-accent" />
+              <h2 className="font-semibold text-base">{t(lang, 'preferencesSectionTitle')}</h2>
+            </div>
 
-            <div>
-              <label htmlFor="locale" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
-                Persona Locale
-              </label>
-              <select
-                id="locale"
-                value={form.locale}
-                onChange={(e) => setForm({ ...form, locale: e.target.value as FillerLocale })}
-                className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
-              >
-                <option value="de-DE">Deutsch (de-DE)</option>
-                <option value="en-US">English (en-US)</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="uiLanguage" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                  {t(lang, 'labelUiLanguage')}
+                </label>
+                <select
+                  id="uiLanguage"
+                  value={form.uiLanguage}
+                  onChange={(e) => setForm({ ...form, uiLanguage: e.target.value as UiLanguageSetting })}
+                  className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                >
+                  <option value="auto">{t(lang, 'uiLanguageAuto')}</option>
+                  <option value="en">{t(lang, 'uiLanguageEn')}</option>
+                  <option value="de">{t(lang, 'uiLanguageDe')}</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="locale" className="block text-xs font-semibold text-pp-ink-secondary mb-1">
+                  {t(lang, 'labelPersonaLocale')}
+                </label>
+                <select
+                  id="locale"
+                  value={form.locale}
+                  onChange={(e) => setForm({ ...form, locale: e.target.value as FillerLocale })}
+                  className="w-full px-3 py-2 rounded-xl border border-pp-border bg-pp-bg text-sm focus:outline-none focus:ring-2 focus:ring-pp-accent/40"
+                >
+                  <option value="en-US">{t(lang, 'personaLocaleEn')}</option>
+                  <option value="de-DE">{t(lang, 'personaLocaleDe')}</option>
+                </select>
+              </div>
             </div>
 
             <label className="flex items-center gap-2.5 text-sm text-pp-ink-secondary cursor-pointer">
@@ -182,7 +210,7 @@ export default function App() {
                 onChange={(e) => setForm({ ...form, fillEmptyOnly: e.target.checked })}
                 className="rounded border-pp-border accent-pp-accent w-4 h-4"
               />
-              Only fill empty fields (preserve values you already typed)
+              {t(lang, 'labelFillEmptyOnly')}
             </label>
           </section>
 
@@ -192,11 +220,11 @@ export default function App() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pp-accent hover:bg-pp-accent-hover text-white font-semibold text-sm shadow-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              Save Settings
+              {t(lang, 'saveSettings')}
             </button>
 
             {savedBanner && (
-              <span className="text-sm font-medium text-emerald-700">Settings saved!</span>
+              <span className="text-sm font-medium text-emerald-700">{t(lang, 'settingsSaved')}</span>
             )}
           </div>
         </form>

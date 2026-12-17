@@ -1,5 +1,13 @@
 import { generatePersona } from '../lib/filler/persona';
-import { getSettings, saveLastPersona, type GeneratedPersona } from '../lib/platform/storage';
+import { resolveUiLanguage, t, type UiLanguage } from '../lib/i18n';
+import {
+  getSettings,
+  initializeSettingsOnInstall,
+  saveLastPersona,
+  SETTINGS_STORAGE_KEY,
+  type GeneratedPersona,
+  type PostPugSettings,
+} from '../lib/platform/storage';
 import type { FillerMessage, FillerResponse } from './filler';
 
 const MENU_FILL_FORM = 'postpug-fill-form';
@@ -12,6 +20,24 @@ export type BackgroundRequest =
 export type BackgroundResponse =
   | { ok: true; persona: GeneratedPersona; filledCount: number }
   | { ok: false; error: string };
+
+async function registerContextMenus(lang: UiLanguage): Promise<void> {
+  try {
+    await browser.contextMenus.removeAll();
+  } catch {
+    // ignore if none registered yet
+  }
+  browser.contextMenus.create({
+    id: MENU_FILL_FORM,
+    title: t(lang, 'contextFillForm'),
+    contexts: ['page', 'editable'],
+  });
+  browser.contextMenus.create({
+    id: MENU_FILL_EMAIL,
+    title: t(lang, 'contextFillEmail'),
+    contexts: ['editable'],
+  });
+}
 
 async function getActiveTabId(): Promise<number> {
   const tabs = await browser.tabs.query({ active: true, currentWindow: true });
@@ -29,7 +55,10 @@ async function ensureFillerInjected(tabId: number): Promise<void> {
   });
 }
 
-async function executeFillOnTab(tabId: number, mode: 'all' | 'email'): Promise<{ persona: GeneratedPersona; filledCount: number }> {
+async function executeFillOnTab(
+  tabId: number,
+  mode: 'all' | 'email',
+): Promise<{ persona: GeneratedPersona; filledCount: number }> {
   const settings = await getSettings();
   const persona = generatePersona({
     locale: settings.locale,
@@ -57,18 +86,17 @@ async function executeFillOnTab(tabId: number, mode: 'all' | 'email'): Promise<{
 
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(() => {
-    browser.contextMenus.removeAll().finally(() => {
-      browser.contextMenus.create({
-        id: MENU_FILL_FORM,
-        title: 'Fill Form with PostPug',
-        contexts: ['page', 'editable'],
-      });
-      browser.contextMenus.create({
-        id: MENU_FILL_EMAIL,
-        title: 'Insert PostPug Email Only',
-        contexts: ['editable'],
-      });
+    void initializeSettingsOnInstall().then((settings) => {
+      const lang = resolveUiLanguage(settings.uiLanguage);
+      return registerContextMenus(lang);
     });
+  });
+
+  browser.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes[SETTINGS_STORAGE_KEY]) return;
+    const nextSettings = changes[SETTINGS_STORAGE_KEY].newValue as Partial<PostPugSettings> | undefined;
+    const lang = resolveUiLanguage(nextSettings?.uiLanguage);
+    void registerContextMenus(lang);
   });
 
   browser.contextMenus.onClicked.addListener((info, tab) => {
